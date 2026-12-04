@@ -1,0 +1,112 @@
+EMBERLOG - SOULSLIKE BOSS ÖLÜM SAYACI + BOSS HEDEFLERİ
+=====================================================
+(Dark Souls / Remastered, Dark Souls II / SotFS, Dark Souls III, Sekiro, Elden Ring)
+
+- Her öldüğünde +1 sayar, boss başına sıfırlanır.
+- Boss hedefleri listesini bir panelden (F10) güncellersin.
+- İkisi de yayında Browser Source olarak görünür.
+
+
+1) DSDeaths'e artık gerek yok
+------------------------------
+Emberlog ölüm sayısını oyunun belleğinden kendisi okur (DSDeaths.exe açmana
+gerek yok). Bellek adresleri quidrex/DSDeaths projesinden alınmıştır.
+  - Oyun yama alırsa okuma durabilir; panelde "Oyun bekleniyor" yazar.
+  - Elden Ring: Easy Anti-Cheat (EAC) açıkken Emberlog belleği OKUMAZ (ban riski).
+    Elden Ring'i EAC kapalı (offline) başlatman gerekir.
+  - Oyun bulunur ama okunamazsa Baslat.bat'a sağ tık > Yönetici olarak çalıştır.
+  - DSDeaths.exe yine de açıksa ve Emberlog oyunu okuyamıyorsa, DSDeaths.txt
+    yedek olarak kullanılır.
+
+
+2) Bu dosyaları aynı klasöre koy
+--------------------------------
+  BossSayac.ps1
+  Baslat.bat
+  widget.html
+  hedefler.html
+  panel.html
+  tema.css
+  logo.svg
+
+Zip'i açmadan önce: zip'e sağ tık > Özellikler > en altta "Engellemeyi kaldır"
+işaretle > Tamam. (Windows indirilen dosyaları bazen engelliyor.)
+
+
+3) Her yayında
+--------------
+  a) Oyunu aç (Dark Souls, DS2, DS3, Sekiro ya da Elden Ring), karakterle gir
+  b) Baslat.bat'a çift tıkla.
+     Siyah pencere yayın boyunca AÇIK kalsın (simge durumuna küçültebilirsin).
+  c) OBS'i aç (Baslat.bat'tan SONRA; önce açtıysan kaynaklara sağ tık > Yenile)
+
+  Tuşlar (oyun içindeyken de çalışır, panelden değiştirilebilir):
+    F10 = Boss panelini aç (tarayıcıda açılır)
+    F9  = Boss kesildi: ölüm sayacı 0'a döner, listede "Şu an" olan boss
+          ✓ olur, sıradaki boss "Şu an" olur
+    F8  = elle +1
+    F7  = elle -1  (yanlış sayarsa düzeltmek için)
+
+
+4) Boss paneli (F10)
+--------------------
+  - Ölüm sayacı modu: "Boss'tan boss'a" (her boss'ta sıfırlanır), "Yayın toplamı"
+    (boss kesilse de sıfırlanmaz, +1/-1 dahil) veya "Oyun toplamı" (DSDeaths.txt
+    genel toplamı). Seçince paneldeki sayaç ve yayındaki widget hemen değişir.
+  - Yayın sıfırla: Boss listesini koruyarak yalnızca yayın toplamını 0'lar.
+  - Boss ekleme & şablonlar: Elle boss ekleyebilir, DSDeaths'in desteklediği
+    tüm oyunların (Dark Souls / Remastered, Dark Souls II / SotFS, Dark Souls III,
+    Sekiro, Elden Ring) hazır boss şablonlarını (ana oyun + DLC) tek tıkla
+    yükleyebilir, arama/filtre ve sürükle-bırak ile
+    sıralayabilirsin.
+  - Her bossun yanındaki butonlar:
+      ▶ Şu an   ✓ Kesildi (üstünü çizer)   ✗ Başarısız   ↺ İşareti kaldır
+      ↑ ↓ sırayı değiştir    🗑 sil
+  - İsme çift tıkla: yeniden adlandır
+  - Görünüm: Altın, Kan, Buz, Zehir, Karanlık temaları; widget başlığı,
+    aktif boss adı gösterimi, boss süresi ve OBS liste limiti ayarları.
+  - OBS linkleri: Kopyala butonuyla OBS'e yapıştır.
+  - Kısayol tuşları: "Değiştir"e bas, yeni tuşa bas (Ctrl/Shift/Alt ile
+    birlikte de olur). Varsayılan F9/F8/F7/F10 dışında; boss başarısız,
+    sonraki/önceki boss, boss sayacını sıfırla, sayaç modu ve
+    tema değiştirme gibi ek eylemlere de tuş atayabilirsin. ✕ ile kapatırsın.
+  - Liste kaydedilir, program kapanıp açılsa da kaybolmaz.
+
+  İpucu: İlk bossu ▶ ile "Şu an" yap. Sonra her boss kesince sadece F9'a bas,
+  liste kendiliğinden ilerler ve kaç ölümde kestiğin yanına yazılır.
+
+
+5) Otomatik boss tanıma
+-----------------------
+  Sayaç, can barının üstündeki boss adını Windows'un yazı tanımasıyla okur ve
+  listendeki bossla eşleşince onu kendiliğinden "Savaşta" yapar.
+  - Ayarlar: Panel > Görünüm > Otomatik boss tanıma
+  - Oyun dili İngilizce olmalı.
+  - Ekran görüntüsü diske KAYDEDİLMEZ; sadece son okunan şerit bellekte durur.
+  - "Nereden okusun": Otomatik (oyun penceresi), bir ekranın tamamı ya da
+    listeden seçtiğin bir pencere (örn. brave). Seçim program adıyla kaydedilir.
+  - "Tam ekran yakalama" (deneysel): OBS'in ekran yakalaması gibi çalışır,
+    gerçek tam ekran oyunlarda siyah görüntü sorununu çözer.
+  - "Boss kesilince otomatik işaretle" deneyseldir, varsayılan kapalıdır.
+
+
+6) Yayına ekle (sadece ilk seferde)
+-----------------------------------
+  OBS / Streamlabs'te iki tane Browser Source ekle:
+
+    Ölüm sayacı   : http://localhost:8787/widget      (500 x 200)
+    Boss listesi  : http://localhost:8787/hedefler    (450 x 500)
+
+  Ölüm sayılarını listede gizlemek için: http://localhost:8787/hedefler?olum=0
+  Süreyi gizlemek için: ?sure=0   |   Kayan pencere limiti için: ?limit=7
+  Tek bir widget'ı sabit modda açmak için: ?mod=boss | ?mod=oturum | ?mod=toplam
+  Widget'ta aktif boss adını zorlamak için: ?boss=1 | ?boss=0
+
+  Not: Bu sayfalar sadece Baslat.bat açıkken çalışır.
+
+
+Sorun olursa
+------------
+- Ekranda hiçbir şey yoksa: Baslat.bat penceresi açık mı kontrol et.
+- Panelin sol üstündeki nokta kırmızıysa sayaç kapalıdır.
+- Her şeyi sıfırlamak için (liste dahil) aynı klasördeki sayac_durum.json'u sil.

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Boss Hedefleri</title>
+<script>
+  // Dosyaya çift tıklayarak açılırsa da sayaca bağlansın
+  const ADRES = location.protocol === 'file:' ? 'http://localhost:8787' : '';
+  const temaCss = document.createElement('link');
+  temaCss.rel = 'stylesheet';
+  temaCss.href = ADRES + '/tema.css';
+  document.head.append(temaCss);
+  const sabitTema = new URLSearchParams(location.search).get('tema');
+  if (sabitTema) document.documentElement.dataset.tema = sabitTema;
+</script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { background: transparent; overflow: hidden; }
+body { padding: 8px; }
+
+.liste {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 280px;
+  padding: 14px 0;
+  font-family: var(--t-font);
+  position: relative;
+  background: var(--t-serit-bg);
+  border: var(--t-cerceve);
+  border-radius: var(--t-radius);
+  box-shadow: var(--t-golge);
+}
+.liste:empty { display: none; }
+.liste::before, .liste::after {
+  content: '';
+  display: var(--t-sus);
+  position: absolute;
+  left: 8%; right: 8%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--t-vurgu), transparent);
+  opacity: 0.7;
+}
+.liste::before { top: 0; }
+.liste::after  { bottom: 0; }
+
+.kisi {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 8px 40px;
+  position: relative;
+  transition: background 0.4s;
+}
+.kisi + .kisi::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 20%; right: 20%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--t-vurgu), transparent);
+  opacity: 0.4;
+}
+.kisi.degisti { animation: parla 0.9s ease-out; }
+@keyframes parla { 0% { background: var(--t-aktif-bg); filter: brightness(1.6); } 100% { filter: none; } }
+
+.isim {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--t-yazi);
+  text-shadow: 0 2px 4px rgba(0,0,0,0.9);
+}
+.not {
+  display: inline-block;
+  margin-left: 10px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  opacity: 0.6;
+}
+
+.durum {
+  width: 28px;
+  text-align: center;
+  font-family: 'Segoe UI Symbol', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.kisi.aktif { background: var(--t-aktif-bg); }
+.kisi.aktif .isim { text-shadow: 0 0 12px var(--t-tamam), 0 2px 4px rgba(0,0,0,0.9); }
+.kisi.aktif .durum { color: var(--t-tamam); font-size: 16px; animation: nabiz 1.4s ease-in-out infinite; }
+@keyframes nabiz { 50% { opacity: 0.35; } }
+
+.kisi.tamam .isim {
+  opacity: 0.65;
+  text-decoration: line-through;
+  text-decoration-color: var(--t-tamam);
+  text-decoration-thickness: 2px;
+}
+.kisi.tamam .durum { color: var(--t-tamam); text-shadow: 0 0 10px var(--t-tamam); }
+.kisi.basarisiz .durum { color: var(--t-kirmizi); text-shadow: 0 0 10px var(--t-kirmizi); }
+</style>
+</head>
+<body>
+<div id="liste" class="liste"></div>
+<script>
+  // ?olum=0 -> ölüm sayısını gizler, ?sure=0 -> süreyi gizler, ?limit=N -> kayan pencere
+  const p = new URLSearchParams(location.search);
+  const olumGoster = p.get('olum') !== '0';
+  const sabitSure = p.has('sure') ? p.get('sure') !== '0' : null;
+  const sabitLimit = p.has('limit') ? Math.max(0, parseInt(p.get('limit'), 10) || 0) : null;
+  const IKON = { tamam: '✓', basarisiz: '✗', aktif: '▶', bekliyor: '' };
+  let oncekiDurumlar = new Map();
+  let sonJson = '';
+
+  function formatSure(sn) {
+    const t = Math.max(0, Math.floor(sn));
+    const sa = Math.floor(t / 3600);
+    const dk = Math.floor((t % 3600) / 60);
+    const s = t % 60;
+    const pad = (n) => String(n).padStart(2, '0');
+    return sa > 0 ? `${sa}:${pad(dk)}:${pad(s)}` : `${pad(dk)}:${pad(s)}`;
+  }
+
+  function pencerele(hedefler, limit) {
+    if (!limit || limit <= 0 || hedefler.length <= limit) return hedefler.map((h, idx) => ({ h, idx }));
+    let odak = hedefler.findIndex(h => h.durum === 'aktif');
+    if (odak < 0) odak = hedefler.findIndex(h => h.durum === 'bekliyor');
+    if (odak < 0) odak = Math.max(0, hedefler.length - limit);
+    const once = Math.min(2, Math.floor((limit - 1) / 2));
+    let bas = Math.max(0, odak - once);
+    if (bas + limit > hedefler.length) bas = Math.max(0, hedefler.length - limit);
+    return hedefler.slice(bas, bas + limit).map((h, k) => ({ h, idx: bas + k }));
+  }
+
+  function ciz(hedefler, sureGoster, limit) {
+    const kutu = document.getElementById('liste');
+    kutu.innerHTML = '';
+    const gorunen = pencerele(hedefler, limit);
+    gorunen.forEach(({ h, idx }) => {
+      const satir = document.createElement('div');
+      satir.className = 'kisi ' + h.durum;
+      const anahtar = `${idx}:${h.ad}`;
+      if (oncekiDurumlar.has(anahtar) && oncekiDurumlar.get(anahtar) !== h.durum) {
+        satir.classList.add('degisti');
+      }
+
+      const isim = document.createElement('span');
+      isim.className = 'isim';
+      isim.textContent = h.ad;
+      // Kesilen/başarısız bosslar ve yarıda bırakılıp başka bossa geçilenler
+      if (h.durum === 'tamam' || h.durum === 'basarisiz' || (h.durum === 'bekliyor' && h.olum != null)) {
+        const parcalar = [];
+        if (olumGoster && h.olum != null) parcalar.push(`${h.olum} ölüm`);
+        if (sureGoster && h.sure != null) parcalar.push(formatSure(h.sure));
+        if (parcalar.length) {
+          const not = document.createElement('span');
+          not.className = 'not';
+          not.textContent = parcalar.join(' · ');
+          isim.append(not);
+        }
+      }
+
+      const durum = document.createElement('span');
+      durum.className = 'durum';
+      durum.textContent = IKON[h.durum] || '';
+
+      satir.append(isim, durum);
+      kutu.append(satir);
+    });
+    const yeniMap = new Map();
+    hedefler.forEach((h, idx) => yeniMap.set(`${idx}:${h.ad}`, h.durum));
+    oncekiDurumlar = yeniMap;
+  }
+
+  async function guncelle() {
+    try {
+      const v = await (await fetch(ADRES + '/', { cache: 'no-store' })).json();
+      if (!sabitTema && v.tema) document.documentElement.dataset.tema = v.tema;
+      const sureGoster = sabitSure !== null ? sabitSure : (v.sureGoster !== false);
+      const limit = sabitLimit !== null ? sabitLimit : (v.listeLimit || 0);
+      const hedefler = v.hedefler || [];
+      const json = JSON.stringify({ hedefler, sureGoster, limit });
+      if (json === sonJson) return;
+      sonJson = json;
+      ciz(hedefler, sureGoster, limit);
+    } catch (e) { /* sayaç kapalı: son hali ekranda kalır */ }
+  }
+  guncelle();
+  setInterval(guncelle, 1000);
+</script>
+</body>
+</html>
