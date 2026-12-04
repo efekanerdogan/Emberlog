@@ -974,7 +974,62 @@
     .tus-kapaklar { grid-column: 2; justify-content: flex-start; }
   }
 
-  /* ---------- OBS linkleri ---------- */
+  /* ---------- OBS linkleri: önizlemeli kartlar ---------- */
+  .obs-kartlar { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .obs-kart {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0; overflow: hidden;
+    border-radius: 20px; border: 1px solid var(--cizgi); box-shadow: var(--golge);
+    background: linear-gradient(180deg, rgba(255,255,255,0.022), rgba(255,255,255,0.006));
+  }
+  .obs-onizle {
+    position: relative; display: grid; place-items: center; min-height: 190px; padding: 40px 18px 18px;
+    background:
+      radial-gradient(ellipse at 60% 30%, rgba(74,70,56,0.55) 0%, rgba(36,34,29,0.5) 55%, transparent 100%),
+      repeating-conic-gradient(#15161a 0% 25%, #111215 0% 50%) 0 0 / 18px 18px;
+    border-right: 1px solid var(--cizgi);
+  }
+  .obs-onizle::after {
+    content: 'Canlı önizleme'; position: absolute; left: 14px; top: 13px; z-index: 2;
+    font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,0.4);
+  }
+  .obs-onizle.uzun { min-height: 300px; }
+  .obs-sahne { position: relative; overflow: hidden; border-radius: 8px; outline: 1px dashed rgba(220,183,107,0.25); outline-offset: 2px; }
+  .obs-sahne iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: transparent; pointer-events: none; }
+  .obs-govde { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; min-width: 0; }
+  .obs-baslik { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .obs-baslik h3 { margin: 0; font: 600 15px/1.2 var(--serif); letter-spacing: .1em; text-transform: uppercase; }
+  .obs-boyut {
+    padding: 3px 9px; border-radius: 999px; font: 600 11.5px/1.4 'JetBrains Mono', Consolas, monospace;
+    color: var(--altin-acik); background: var(--altin-soft); border: 1px solid var(--altin-cizgi);
+  }
+  .obs-secenek { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .obs-secenek-ad { font-size: 13px; font-weight: 600; color: var(--yazi2); }
+  .obs-secim { display: inline-flex; gap: 3px; padding: 3px; border-radius: 10px; background: rgba(0,0,0,0.3); border: 1px solid var(--cizgi); }
+  .obs-secim button {
+    padding: 5px 11px; font-size: 12px; font-weight: 600; color: var(--soluk);
+    background: transparent; border: none; border-radius: 7px;
+  }
+  .obs-secim button:hover { color: var(--yazi); background: rgba(255,255,255,0.05); }
+  .obs-secim button.secili { color: #1d1406; background: var(--altin-grad); box-shadow: 0 4px 12px -6px rgba(220,183,107,0.8); }
+  .obs-link { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; }
+  .obs-link .link-url { flex: 1; min-width: 0; }
+  .obs-link .kopyala { flex: none; }
+  .obs-adimlar {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 16px 0 8px; padding: 0; list-style: none;
+  }
+  .obs-adimlar li {
+    display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 12px; font-size: 12.5px; color: var(--soluk);
+    background: rgba(255,255,255,0.02); border: 1px solid var(--cizgi);
+  }
+  .obs-adimlar b { color: var(--yazi); font-weight: 600; }
+  .obs-not { margin: 6px 2px 0; font-size: 12px; }
+  @media (max-width: 760px) {
+    .obs-kart { grid-template-columns: 1fr; }
+    .obs-onizle { border-right: none; border-bottom: 1px solid var(--cizgi); }
+    .obs-adimlar { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- OBS linkleri (eski) ---------- */
   .linkler { display: flex; flex-direction: column; gap: 8px; }
   .link {
     display: grid; grid-template-columns: 200px 1fr auto; align-items: center; gap: 12px;
@@ -1114,6 +1169,114 @@
 
   /* Ekleme alanı oyun rengini alır */
   #sekme-bosslar .ekle input:focus { border-color: rgba(var(--o), 0.45); box-shadow: 0 0 0 4px rgba(var(--o), 0.1); }
+
+  /* ---------- Bosslar: aktif boss kartı ---------- */
+  .aktif-kart {
+    position: relative; overflow: hidden; isolation: isolate;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 22px;
+    padding: 20px 22px; margin-bottom: 14px; border-radius: 20px;
+    background:
+      radial-gradient(520px 160px at 0% 0%, rgba(var(--o), 0.22), transparent 70%),
+      linear-gradient(120deg, rgba(var(--o), 0.08), rgba(0,0,0,0.2) 60%), var(--kart);
+    border: 1px solid rgba(var(--o), 0.45);
+    box-shadow: 0 0 0 1px rgba(var(--o), 0.12) inset, 0 22px 50px -24px rgba(var(--o), 0.7);
+  }
+  .aktif-kart:not([data-oyun]) { --o: 220, 183, 107; --o-acik: #f4dc9f; --o-koyu: #1d1406; }
+  .aktif-kart::before {
+    content: attr(data-filigran); position: absolute; right: 18px; bottom: -34px; z-index: -1;
+    font: 700 120px/1 var(--serif); color: rgba(var(--o), 0.06); pointer-events: none;
+  }
+  .aktif-kart::after {
+    content: ''; position: absolute; left: 0; top: 18px; bottom: 18px; width: 3px; border-radius: 0 3px 3px 0;
+    background: linear-gradient(180deg, var(--o-acik), rgb(var(--o))); box-shadow: 0 0 16px rgba(var(--o), 0.9);
+  }
+  .ak-metin { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .ak-etiket {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 10.5px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: rgb(var(--o));
+  }
+  .ak-nabiz { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--o)); box-shadow: 0 0 0 0 rgba(var(--o), .6); animation: ak-nabiz 1.8s ease-out infinite; }
+  @keyframes ak-nabiz { 0% { box-shadow: 0 0 0 0 rgba(var(--o), .6); } 100% { box-shadow: 0 0 0 10px rgba(var(--o), 0); } }
+  .ak-ad { margin: 0; font: 700 22px/1.2 var(--serif); letter-spacing: .03em; color: var(--o-acik); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ak-alt { font-size: 12.5px; color: var(--soluk); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ak-alt b { color: var(--yazi2); font-weight: 600; }
+  .ak-sayilar { display: flex; gap: 8px; }
+  .ak-sayi {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 76px;
+    padding: 10px 14px; border-radius: 14px; background: rgba(0,0,0,0.32); border: 1px solid rgba(var(--o), 0.18);
+  }
+  .ak-sayi strong { font: 700 26px/1 var(--serif); color: var(--yazi); font-variant-numeric: tabular-nums; }
+  .ak-sayi span { font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--soluk); }
+  .ak-eylemler { display: flex; flex-direction: column; gap: 6px; }
+  .ak-eylemler .ak-ust { display: flex; gap: 6px; }
+  .ak-btn { height: 36px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .ak-kesildi { flex: 1; color: #0d2417; border-color: transparent; background: linear-gradient(135deg, #a5efc3, var(--yesil)); box-shadow: 0 8px 20px -10px rgba(111,211,154,0.9); }
+  .ak-kesildi:hover { filter: brightness(1.08); background: linear-gradient(135deg, #a5efc3, var(--yesil)); }
+  .ak-basarisiz { width: 38px; padding: 0; color: var(--kirmizi); border-color: rgba(240,100,90,0.3); background: var(--kirmizi-soft); }
+  .ak-basarisiz:hover { color: #fff; background: var(--kirmizi); border-color: var(--kirmizi); }
+  .ak-sonraki { color: var(--soluk); background: transparent; }
+  .ak-sonraki:hover { color: var(--o-acik); border-color: rgba(var(--o), 0.4); }
+  .ak-baslat { color: var(--o-koyu); border-color: transparent; background: linear-gradient(135deg, var(--o-acik), rgb(var(--o))); }
+  .aktif-kart.bosta { border-style: dashed; border-color: rgba(var(--o), 0.3); box-shadow: none; }
+  .aktif-kart.bosta .ak-ad { color: var(--yazi); font-size: 18px; }
+  .aktif-kart.bosta::after { opacity: .35; box-shadow: none; }
+  @media (max-width: 720px) {
+    .aktif-kart { grid-template-columns: 1fr; gap: 14px; }
+    .ak-sayilar .ak-sayi { flex: 1; }
+    .ak-eylemler { flex-direction: row; }
+    .ak-eylemler .ak-ust { flex: 1; }
+  }
+
+  /* ---------- Bosslar: istatistik şeridi ---------- */
+  #sekme-bosslar .ilerleme-kap {
+    flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; border-radius: 18px; margin-bottom: 16px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.022), rgba(255,255,255,0.006)); box-shadow: var(--golge);
+  }
+  .istatlar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr); gap: 8px; }
+  .istat {
+    display: flex; flex-direction: column; gap: 4px; min-width: 0;
+    padding: 11px 14px; border-radius: 12px; background: rgba(0,0,0,0.25); border: 1px solid var(--cizgi);
+  }
+  .istat-deger { font: 700 22px/1.1 var(--serif); color: var(--yazi); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .istat-ad { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--soluk); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .istat:first-child .istat-deger { color: var(--yesil); }
+  .istat-zor .istat-deger { font-size: 15px; line-height: 1.5; color: rgb(var(--o)); }
+  .ilerleme-satir { display: flex; align-items: center; gap: 12px; padding: 0 2px; }
+  @media (max-width: 720px) { .istatlar { grid-template-columns: repeat(3, minmax(0, 1fr)); } .istat-zor { grid-column: 1 / -1; } }
+
+  /* ---------- Bosslar: katlanabilir şablon kütüphanesi ---------- */
+  #sekme-bosslar .kutuphane { padding: 0; overflow: hidden; }
+  .kutuphane > summary.kutuphane-ust {
+    display: flex; align-items: center; gap: 12px; margin: 0; padding: 13px 16px;
+    cursor: pointer; list-style: none; flex-wrap: nowrap; transition: background .18s;
+  }
+  .kutuphane > summary::-webkit-details-marker { display: none; }
+  .kutuphane > summary:hover { background: rgba(255,255,255,0.02); }
+  .kutuphane-ikon {
+    flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+    color: rgb(var(--o)); background: rgba(var(--o), 0.08); border: 1px solid rgba(var(--o), 0.25);
+  }
+  .kutuphane-metin { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  .kutuphane-metin .ipucu { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kutuphane-ipucu { font-size: 12px; color: var(--soluk); white-space: nowrap; }
+  .kutuphane-ok { flex: none; width: 7px; height: 7px; border-right: 1.5px solid var(--soluk); border-bottom: 1.5px solid var(--soluk); transform: rotate(45deg) translateY(-2px); transition: transform .2s; }
+  .kutuphane[open] .kutuphane-ok { transform: rotate(225deg) translateY(-1px); }
+  .kutuphane-govde { padding: 4px 16px 16px; animation: belir .2s ease; }
+  @media (max-width: 560px) { .kutuphane-ipucu { display: none; } }
+
+  /* ---------- Bosslar: sade satırlar ---------- */
+  /* "Bekliyor" yazısı bilgi taşımıyor: yalnızca yarıda kalan (ölüm kayıtlı) bosslarda görünür */
+  #sekme-bosslar .rozet.bekliyor:not(.yarim) { visibility: hidden; }
+  /* Başla butonu sakin; satırın üstüne gelince öne çıkar */
+  #sekme-bosslar .satir.bekliyor:not(.yarim) .eylem-btn.e-aktif { color: var(--soluk); background: transparent; border-color: var(--cizgi); }
+  @media (hover: hover) {
+    #sekme-bosslar .satir.bekliyor:not(.yarim) .ana-eylemler { opacity: 0; transition: opacity .15s; }
+    #sekme-bosslar .satir.bekliyor:hover .ana-eylemler,
+    #sekme-bosslar .satir.bekliyor .ana-eylemler:focus-within { opacity: 1; }
+  }
+  #sekme-bosslar .satir.bekliyor:hover .eylem-btn.e-aktif { color: rgb(var(--o)); border-color: rgba(var(--o), 0.35); background: rgba(var(--o), 0.06); }
+  #sekme-bosslar .satir.tamam { opacity: .72; }
+  #sekme-bosslar .satir.tamam:hover { opacity: 1; }
 
   /* ---------- Otomatik boss tanıma ---------- */
   .liste-sag { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
@@ -1317,6 +1480,76 @@
     position: fixed; inset: 0; width: 100vw; height: 100vh;
     z-index: 0; pointer-events: none; display: block;
   }
+  /* ---------- Dil seçici ---------- */
+  .ust-sag { display: flex; align-items: center; gap: 10px; }
+  .dil-secim {
+    display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--cizgi);
+  }
+  .dil-btn {
+    padding: 4px 10px; border: none; border-radius: 999px; background: transparent;
+    font-size: 11.5px; font-weight: 700; letter-spacing: .06em; color: var(--soluk);
+  }
+  .dil-btn:hover { background: rgba(255,255,255,0.06); color: var(--yazi); border: none; }
+  .dil-btn.secili { background: var(--altin-soft); color: var(--altin-acik); box-shadow: inset 0 0 0 1px var(--altin-cizgi); }
+  html:lang(en) .tema-kart.secili .tema-ad::after { content: '✓ Selected'; }
+  html:lang(en) .obs-onizle::after { content: 'Live preview'; }
+
+  /* ---------- İstatistik sekmesi ---------- */
+  .ist-baslik-sag { margin-left: auto; }
+  .ist-kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 720px) { .ist-kpi { grid-template-columns: repeat(2, 1fr); } }
+  .ist-tile {
+    padding: 14px 16px; border-radius: 14px;
+    background: rgba(0,0,0,0.25); border: 1px solid var(--cizgi);
+  }
+  .ist-tile-ad { font-size: 11.5px; font-weight: 600; color: var(--soluk); letter-spacing: .02em; }
+  .ist-tile-deger {
+    margin-top: 4px; font: 700 28px/1.1 var(--serif); color: var(--altin-acik);
+    font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ist-tile-alt { margin-top: 2px; font-size: 11.5px; color: var(--soluk); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ist-izgara { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .ist-izgara .gor-blok { margin-bottom: 18px; }
+  @media (max-width: 760px) { .ist-izgara { grid-template-columns: 1fr; } }
+  .ist-bos { padding: 18px 4px; font-size: 13px; color: var(--soluk); text-align: center; }
+
+  /* Yatay bar listesi */
+  .ist-bar-liste { display: flex; flex-direction: column; gap: 12px; }
+  .ist-bar-satir { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: baseline; }
+  .ist-bar-ad { font-size: 13px; font-weight: 600; color: var(--yazi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ist-bar-ad small { margin-left: 6px; font-weight: 500; font-size: 11.5px; color: var(--soluk); }
+  .ist-bar-deger { font-size: 12.5px; font-weight: 700; color: var(--yazi2); font-variant-numeric: tabular-nums; }
+  .ist-bar-ray { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: rgba(255,255,255,0.05); overflow: hidden; }
+  .ist-bar-dolgu { height: 100%; border-radius: 4px; background: var(--altin-grad); min-width: 4px; transition: width .4s cubic-bezier(.2,.8,.2,1); }
+
+  /* Yayın geçmişi: dikey barlar */
+  .ist-sutunlar {
+    position: relative; display: flex; align-items: flex-end; gap: 8px;
+    height: 190px; padding: 22px 2px 0; border-bottom: 1px solid var(--cizgi-guclu);
+  }
+  .ist-sutun { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: default; }
+  .ist-sutun-deger { font-size: 11.5px; font-weight: 700; color: var(--yazi2); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .ist-sutun-bar {
+    width: 100%; max-width: 46px; min-height: 4px; border-radius: 4px 4px 0 0;
+    background: linear-gradient(180deg, rgba(220,183,107,0.85), rgba(165,123,53,0.55));
+    transition: filter .15s, height .4s cubic-bezier(.2,.8,.2,1);
+  }
+  .ist-sutun:hover .ist-sutun-bar { filter: brightness(1.25); }
+  .ist-sutun.simdi .ist-sutun-bar { background: linear-gradient(180deg, #f0874f, rgba(224,98,58,0.55)); }
+  .ist-sutun-etiketler { display: flex; gap: 8px; padding: 6px 2px 0; }
+  .ist-sutun-etiket { flex: 1; min-width: 0; text-align: center; font-size: 10.5px; color: var(--soluk); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ist-sutun-etiket.simdi { color: #f0a070; font-weight: 700; }
+
+  /* ---------- Yayın sonu özeti ---------- */
+  .ozet-kutu { width: min(860px, 100%); padding: 22px; }
+  .ozet-kutu h3 { margin: 0 0 4px; }
+  .ozet-kutu .ozet-not { margin: 0 0 14px; font-size: 12.5px; color: var(--soluk); }
+  #ozetCanvas {
+    display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
+    border-radius: 12px; border: 1px solid var(--cizgi-guclu); background: #0a0a0d;
+  }
+  .ozet-butonlar { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
@@ -1364,9 +1597,15 @@
         <span class="alt-marka">Boss Paneli · Ölüm Sayacı &amp; Hedefler</span>
       </div>
     </div>
-    <div id="durumHap" class="durum-hap">
-      <span id="baglanti" class="baglanti"></span>
-      <span id="baglantiYazi">Bağlı</span>
+    <div class="ust-sag">
+      <div class="dil-secim" role="group" aria-label="Language / Dil" data-cevirme>
+        <button type="button" class="dil-btn" data-dil="tr" title="Türkçe">TR</button>
+        <button type="button" class="dil-btn" data-dil="en" title="English">EN</button>
+      </div>
+      <div id="durumHap" class="durum-hap">
+        <span id="baglanti" class="baglanti"></span>
+        <span id="baglantiYazi">Bağlı</span>
+      </div>
     </div>
   </header>
 
@@ -1471,6 +1710,9 @@
     <button type="button" class="sekme-btn" data-sekme="temalar" role="tab" aria-selected="false">
       Görünüm
     </button>
+    <button type="button" class="sekme-btn" data-sekme="istatistik" role="tab" aria-selected="false">
+      İstatistik
+    </button>
     <button type="button" class="sekme-btn" data-sekme="kisayollar" role="tab" aria-selected="false">
       Kısayollar
     </button>
@@ -1480,27 +1722,44 @@
   </nav>
 
   <section id="sekme-bosslar" class="panel-sekme acik">
+    <!-- Şu an savaşılan boss: listenin ortasında kaybolmasın diye en üstte -->
+    <div id="aktifKart" class="aktif-kart" hidden></div>
+
+    <div id="ilerlemeKap" class="ilerleme-kap">
+      <div class="istatlar">
+        <div class="istat"><span id="istKesilen" class="istat-deger">0</span><span class="istat-ad">Kesildi</span></div>
+        <div class="istat"><span id="istKalan" class="istat-deger">0</span><span class="istat-ad">Kalan</span></div>
+        <div class="istat"><span id="istOlum" class="istat-deger">0</span><span class="istat-ad">Bosslarda ölüm</span></div>
+        <div class="istat istat-zor"><span id="istZor" class="istat-deger" lang="en">–</span><span id="istZorAd" class="istat-ad">En zorlu boss</span></div>
+      </div>
+      <div class="ilerleme-satir">
+        <div class="ilerleme-cubuk"><div id="ilerlemeDolgu" class="ilerleme-dolgu"></div></div>
+        <span id="ilerlemeYazi" class="ilerleme-yazi">0 / 0 kesildi</span>
+      </div>
+    </div>
+
     <form id="ekleForm" class="ekle">
       <input id="ekleAd" placeholder="Boss ekle (virgülle birden fazla: Pursuer, Lost Sinner)" autocomplete="off">
       <button class="ana" type="submit">+ Ekle</button>
     </form>
 
-    <div class="kutuphane">
-      <div class="kutuphane-ust">
-        <div>
-          <div class="kutuphane-baslik">Hazır boss şablonları</div>
-          <div id="oyunAlt" class="ipucu"></div>
-        </div>
-        <span class="ipucu">Desteklenen tüm oyunlar</span>
+    <details id="kutuphane" class="kutuphane">
+      <summary class="kutuphane-ust">
+        <span class="kutuphane-ikon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/></svg>
+        </span>
+        <span class="kutuphane-metin">
+          <span class="kutuphane-baslik">Hazır boss şablonları</span>
+          <span id="oyunAlt" class="ipucu"></span>
+        </span>
+        <span class="kutuphane-ipucu">5 oyun · ana oyun + DLC</span>
+        <span class="kutuphane-ok" aria-hidden="true"></span>
+      </summary>
+      <div class="kutuphane-govde">
+        <div id="oyunSecim" class="oyun-secim" role="tablist" aria-label="Oyun seç"></div>
+        <div id="paketler" class="paketler"></div>
       </div>
-      <div id="oyunSecim" class="oyun-secim" role="tablist" aria-label="Oyun seç"></div>
-      <div id="paketler" class="paketler"></div>
-    </div>
-
-    <div id="ilerlemeKap" class="ilerleme-kap">
-      <div class="ilerleme-cubuk"><div id="ilerlemeDolgu" class="ilerleme-dolgu"></div></div>
-      <span id="ilerlemeYazi" class="ilerleme-yazi">0 / 0 kesildi</span>
-    </div>
+    </details>
 
     <div id="filtreBar" class="filtre-bar">
       <input id="bossAra" class="filtre-ara" placeholder="Boss ara…" autocomplete="off">
@@ -1706,6 +1965,46 @@
     </article>
   </section>
 
+  <section id="sekme-istatistik" class="panel-sekme">
+    <article class="gor-blok">
+      <header class="gor-baslik">
+        <span class="gor-ikon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        </span>
+        <div class="gor-baslik-metin">
+          <h2>İstatistikler</h2>
+          <p>Boss listendeki kayıtlı ölümler ve sürelerden hesaplanır.</p>
+        </div>
+        <button id="ozetAc" type="button" class="ana ist-baslik-sag">Yayın sonu özeti</button>
+      </header>
+      <div class="ist-kpi">
+        <div class="ist-tile"><div class="ist-tile-ad">Toplam boss ölümü</div><div id="staToplam" class="ist-tile-deger">–</div><div id="staToplamAlt" class="ist-tile-alt"></div></div>
+        <div class="ist-tile"><div class="ist-tile-ad">Kesilen boss</div><div id="staKesilen" class="ist-tile-deger">–</div><div id="staKesilenAlt" class="ist-tile-alt"></div></div>
+        <div class="ist-tile"><div class="ist-tile-ad">Boss başına ortalama</div><div id="staOrt" class="ist-tile-deger">–</div><div id="staOrtAlt" class="ist-tile-alt"></div></div>
+        <div class="ist-tile"><div class="ist-tile-ad">Bosslarda geçen süre</div><div id="staSure" class="ist-tile-deger">–</div><div id="staSureAlt" class="ist-tile-alt"></div></div>
+      </div>
+    </article>
+    <div class="ist-izgara">
+      <article class="gor-blok">
+        <header class="gor-baslik"><div class="gor-baslik-metin"><h2>En çok öldüren bosslar</h2></div></header>
+        <div id="staEnCok" class="ist-bar-liste"></div>
+      </article>
+      <article class="gor-blok">
+        <header class="gor-baslik"><div class="gor-baslik-metin"><h2>Oyunlara göre</h2></div></header>
+        <div id="staOyun" class="ist-bar-liste"></div>
+      </article>
+    </div>
+    <article class="gor-blok">
+      <header class="gor-baslik">
+        <div class="gor-baslik-metin">
+          <h2>Yayın geçmişi</h2>
+          <p>Son yayınlardaki ölümler · "Yayın sıfırla" ile bir yayın kapanır</p>
+        </div>
+      </header>
+      <div id="staYayin"></div>
+    </article>
+  </section>
+
   <section id="sekme-kisayollar" class="panel-sekme">
     <div class="tus-hero">
       <span class="gor-ikon" aria-hidden="true">
@@ -1732,27 +2031,92 @@
   </section>
 
   <section id="sekme-obs" class="panel-sekme">
-    <div class="bolum-ust">
-      <h2>OBS Browser Source linkleri</h2>
-      <span class="ipucu">OBS › Kaynak ekle › Tarayıcı › URL kutusuna yapıştır</span>
-    </div>
-    <div class="linkler">
-      <div class="link">
-        <span class="link-ad">Ölüm sayacı<small>Önerilen: 500 × 200</small></span>
-        <code class="link-url" data-yol="/widget"></code>
-        <button class="kopyala" type="button">Kopyala</button>
-      </div>
-      <div class="link">
-        <span class="link-ad">Boss listesi<small>Önerilen: 450 × 500</small></span>
-        <code class="link-url" data-yol="/hedefler"></code>
-        <button class="kopyala" type="button">Kopyala</button>
-      </div>
-      <div class="link">
-        <span class="link-ad">Boss listesi (sade)<small>Ölüm sayılarını gizler</small></span>
-        <code class="link-url" data-yol="/hedefler?olum=0"></code>
-        <button class="kopyala" type="button">Kopyala</button>
+    <div class="tus-hero">
+      <span class="gor-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="12" cy="10.5" r="2.5"/></svg></span>
+      <div class="gor-baslik-metin">
+        <h2>OBS linkleri</h2>
+        <p>Seçenekleri işaretle, link kendiliğinden oluşur. Önizleme yayında göreceğinin aynısıdır.</p>
       </div>
     </div>
+
+    <div class="obs-kartlar">
+      <article class="obs-kart" data-yol="/widget" data-g="500" data-y="200">
+        <div class="obs-onizle"><div class="obs-sahne"><iframe title="Ölüm sayacı önizlemesi" tabindex="-1" loading="lazy"></iframe></div></div>
+        <div class="obs-govde">
+          <div class="obs-baslik">
+            <h3>Ölüm sayacı</h3>
+            <span class="obs-boyut">500 × 200</span>
+          </div>
+          <div class="obs-secenek">
+            <span class="obs-secenek-ad">Gösterilen sayı</span>
+            <div class="obs-secim" data-param="mod">
+              <button type="button" data-deger="" class="secili">Panelden</button>
+              <button type="button" data-deger="boss">Boss</button>
+              <button type="button" data-deger="oturum">Yayın</button>
+              <button type="button" data-deger="toplam">Oyun</button>
+            </div>
+          </div>
+          <div class="obs-secenek">
+            <span class="obs-secenek-ad">Aktif boss adı</span>
+            <div class="obs-secim" data-param="boss">
+              <button type="button" data-deger="" class="secili">Panelden</button>
+              <button type="button" data-deger="1">Göster</button>
+              <button type="button" data-deger="0">Gizle</button>
+            </div>
+          </div>
+          <div class="obs-link">
+            <code class="link-url"></code>
+            <button class="kopyala" type="button">Kopyala</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="obs-kart" data-yol="/hedefler" data-g="450" data-y="500">
+        <div class="obs-onizle uzun"><div class="obs-sahne"><iframe title="Boss listesi önizlemesi" tabindex="-1" loading="lazy"></iframe></div></div>
+        <div class="obs-govde">
+          <div class="obs-baslik">
+            <h3>Boss listesi</h3>
+            <span class="obs-boyut">450 × 500</span>
+          </div>
+          <div class="obs-secenek">
+            <span class="obs-secenek-ad">Ölüm sayıları</span>
+            <div class="obs-secim" data-param="olum">
+              <button type="button" data-deger="" class="secili">Göster</button>
+              <button type="button" data-deger="0">Gizle</button>
+            </div>
+          </div>
+          <div class="obs-secenek">
+            <span class="obs-secenek-ad">Boss süreleri</span>
+            <div class="obs-secim" data-param="sure">
+              <button type="button" data-deger="" class="secili">Panelden</button>
+              <button type="button" data-deger="1">Göster</button>
+              <button type="button" data-deger="0">Gizle</button>
+            </div>
+          </div>
+          <div class="obs-secenek">
+            <span class="obs-secenek-ad">Gösterilen boss sayısı</span>
+            <div class="obs-secim" data-param="limit">
+              <button type="button" data-deger="" class="secili">Panelden</button>
+              <button type="button" data-deger="0">Tümü</button>
+              <button type="button" data-deger="5">5</button>
+              <button type="button" data-deger="7">7</button>
+              <button type="button" data-deger="10">10</button>
+            </div>
+          </div>
+          <div class="obs-link">
+            <code class="link-url"></code>
+            <button class="kopyala" type="button">Kopyala</button>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <ol class="obs-adimlar">
+      <li><span class="adim-no">1</span><span><b>Kopyala</b>'ya bas</span></li>
+      <li><span class="adim-no">2</span><span>OBS'te <b>Kaynaklar › + › Tarayıcı</b></span></li>
+      <li><span class="adim-no">3</span><span>URL'yi yapıştır, genişlik ve yüksekliği kartta yazan boyuta ayarla</span></li>
+    </ol>
+    <p class="ipucu obs-not">"Panelden" seçili ayarlar, Görünüm sekmesindeki ayarı izler. Linkler sadece sayaç (Baslat.bat) açıkken çalışır.</p>
   </section>
 </div>
 
@@ -1771,6 +2135,20 @@
   </div>
 </div>
 
+<div id="ozet" class="onay" hidden>
+  <div class="onay-kutu ozet-kutu" role="dialog" aria-modal="true" aria-labelledby="ozetBaslik">
+    <h3 id="ozetBaslik">Yayın sonu özeti</h3>
+    <p class="ozet-not">Bu yayının özet kartını oluşturur: PNG olarak indir veya metin olarak kopyala.</p>
+    <canvas id="ozetCanvas" width="1200" height="675"></canvas>
+    <div class="ozet-butonlar">
+      <button id="ozetKapat" type="button">Kapat</button>
+      <button id="ozetKopyala" type="button">Metni kopyala</button>
+      <button id="ozetIndir" type="button" class="ana">PNG indir</button>
+    </div>
+  </div>
+</div>
+
+<script src="dil.js"></script>
 <script>
   // ---- Özel onay penceresi (tarayıcının confirm() kutusu yerine) ----
   const ONAY_IKON = {
@@ -2396,6 +2774,98 @@
     el('durumHap').title = var_ ? 'Sayaç bağlı' : 'Sayaç kapalı – Baslat.bat açık mı?';
   }
 
+  // ---- Bosslar: istatistik, aktif boss kartı, listenin oyunu ----
+  let kutuphaneAyarlandi = false;
+  function istatCiz(hedefler, v) {
+    const kesilen = hedefler.filter(h => h.durum === 'tamam').length;
+    el('istKesilen').textContent = kesilen;
+    el('istKalan').textContent = hedefler.length - kesilen;
+    let olum = 0, zor = null;
+    hedefler.forEach(h => {
+      const n = h.durum === 'aktif' ? (v.hazir ? v.boss : (h.olum || 0)) : (h.olum || 0);
+      olum += n;
+      if (n > 0 && (!zor || n > zor.n)) zor = { ad: h.ad, n };
+    });
+    el('istOlum').textContent = olum;
+    el('istZor').textContent = zor ? zor.ad : '–';
+    el('istZor').title = zor ? zor.ad : '';
+    el('istZorAd').textContent = zor ? `En zorlu boss · ${zor.n} ölüm` : 'En zorlu boss';
+    const zorH = zor && hedefler.find(h => h.ad === zor.ad);
+    const zorOyun = zorH && bossOyunu(zorH);
+    el('istZor').closest('.istat').dataset.oyun = zorOyun ? zorOyun.id : '';
+  }
+
+  function aktifKartCiz(hedefler, v) {
+    const kart = el('aktifKart');
+    if (!hedefler.length) { kart.hidden = true; return; }
+    kart.hidden = false;
+    const i = hedefler.findIndex(h => h.durum === 'aktif');
+    const html = (s) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    if (i < 0) {
+      const sira = hedefler.findIndex(h => h.durum === 'bekliyor');
+      const so = sira >= 0 ? bossOyunu(hedefler[sira]) : null;
+      kart.className = 'aktif-kart bosta';
+      if (so) kart.dataset.oyun = so.id; else delete kart.dataset.oyun;
+      kart.dataset.filigran = so ? so.kisa : '';
+      kart.innerHTML = `
+        <div class="ak-metin">
+          <span class="ak-etiket">Şu an bir bossla savaşmıyorsun</span>
+          <h3 class="ak-ad">${sira >= 0 ? 'Sıradaki: <span lang="en">' + html(hedefler[sira].ad) + '</span>' : 'Tüm bosslar işaretlendi'}</h3>
+          <span class="ak-alt">${sira >= 0 ? 'Başlayınca ölümler bu bossa sayılır' : 'Listeyi sıfırlamak için alttaki "Tüm işaretleri kaldır"'}</span>
+        </div>
+        <span></span>
+        <div class="ak-eylemler">${sira >= 0 ? '<button type="button" class="ak-btn ak-baslat">▶ Başla</button>' : ''}</div>`;
+      const b = kart.querySelector('.ak-baslat');
+      if (b) b.addEventListener('click', () => api({ islem: 'durum', i: sira, d: 'aktif' }));
+      return;
+    }
+    const h = hedefler[i];
+    const o = bossOyunu(h);
+    const sonraki = hedefler.slice(i + 1).find(x => x.durum === 'bekliyor') || hedefler.slice(0, i).find(x => x.durum === 'bekliyor');
+    const sureGoster = v.sureGoster !== false;
+    kart.className = 'aktif-kart';
+    if (o) kart.dataset.oyun = o.id; else delete kart.dataset.oyun;
+    kart.dataset.filigran = o ? o.kisa : '';
+    kart.innerHTML = `
+      <div class="ak-metin">
+        <span class="ak-etiket"><span class="ak-nabiz"></span>Şu an savaşta · #${i + 1}</span>
+        <h3 class="ak-ad" lang="en" title="${html(h.ad)}">${html(h.ad)}</h3>
+        <span class="ak-alt">${o ? html(o.ad) + ' · ' : ''}${sonraki ? 'Sıradaki: <b lang="en">' + html(sonraki.ad) + '</b>' : 'Listedeki son boss'}</span>
+      </div>
+      <div class="ak-sayilar">
+        <div class="ak-sayi"><strong>${v.hazir ? v.boss : '–'}</strong><span>ölüm</span></div>
+        ${sureGoster ? `<div class="ak-sayi"><strong>${formatSure(v.bossSure)}</strong><span>süre</span></div>` : ''}
+      </div>
+      <div class="ak-eylemler">
+        <div class="ak-ust">
+          <button type="button" class="ak-btn ak-kesildi" title="Kesildi: ölüm sayısını kaydeder, sıradakine geçer">✓ Kesildi</button>
+          <button type="button" class="ak-btn ak-basarisiz" title="Başarısız: ölüm sayısını kaydeder, sıradakine geçer" aria-label="Başarısız">✗</button>
+        </div>
+        <button type="button" class="ak-btn ak-sonraki" title="İşaretlemeden sonraki bossa geç">Sonraki boss →</button>
+      </div>`;
+    kart.querySelector('.ak-kesildi').addEventListener('click', () => api({ islem: 'yeniboss' }));
+    kart.querySelector('.ak-basarisiz').addEventListener('click', () => api({ islem: 'basarisiz' }));
+    kart.querySelector('.ak-sonraki').addEventListener('click', () => api({ islem: 'sonrakiboss' }));
+  }
+
+  // Liste başlığı ve renkleri listedeki bossların oyununu gösterir (şablon sekmesinde seçili oyunu değil)
+  function listeOyunuGuncelle(hedefler) {
+    let oyun = null;
+    const aktif = hedefler.find(h => h.durum === 'aktif');
+    if (aktif) oyun = bossOyunu(aktif);
+    if (!oyun && hedefler.length) {
+      const say = {};
+      hedefler.forEach(h => { const o = bossOyunu(h); if (o) say[o.id] = (say[o.id] || 0) + 1; });
+      const enCok = Object.entries(say).sort((a, b) => b[1] - a[1])[0];
+      if (enCok) oyun = OYUN_BY_ID[enCok[0]];
+    }
+    if (!oyun) oyun = OYUNLAR.find(o => o.id === seciliOyun) || OYUNLAR[0];
+    el('sekme-bosslar').dataset.oyun = oyun.id;
+    el('listeOyun').textContent = oyun.ad;
+    el('listeDiyar').textContent = oyun.diyar;
+    el('listeBaslik').dataset.filigran = oyun.kisa;
+  }
+
   // ---- Sayım kaynağı & teşhis ----
   const KAYNAK_ADI = { bellek: 'Oyunun belleği', 'DSDeaths.txt': 'DSDeaths.txt (yedek)', elle: 'Elle sayım' };
   function teshisMetni(v) {
@@ -2482,6 +2952,10 @@
     el('ilerlemeKap').classList.toggle('var', toplamBoss > 0);
     el('ilerlemeDolgu').style.width = toplamBoss ? `${Math.round((kesilenBoss / toplamBoss) * 100)}%` : '0%';
     el('ilerlemeYazi').textContent = `${kesilenBoss} / ${toplamBoss} kesildi`;
+    istatCiz(hedefler, v);
+    aktifKartCiz(hedefler, v);
+    listeOyunuGuncelle(hedefler);
+    if (!kutuphaneAyarlandi) { kutuphaneAyarlandi = true; el('kutuphane').open = toplamBoss === 0; }
     el('filtreBar').classList.toggle('var', toplamBoss > 0);
 
     document.querySelectorAll('.mod-btn[data-mod]').forEach(b => {
@@ -2527,6 +3001,8 @@
     );
 
     temaIsaretle(v);
+    dilEsitle(v.dil);
+    istatistikCiz(v);
 
     const tusJson = JSON.stringify(v.tuslar || {});
     if (tusJson !== sonTusJson) {
@@ -2586,7 +3062,7 @@
 
     gorunen.forEach(({ h, i }) => {
       const s = document.createElement('div');
-      s.className = 'satir ' + h.durum;
+      s.className = 'satir ' + h.durum + (h.durum === 'bekliyor' && h.olum != null ? ' yarim' : '');
       // Her boss kendi oyununun renginde (eski kayıtlarda oyun adı listeden bulunur)
       const bossOyun = bossOyunu(h);
       if (bossOyun) s.dataset.oyun = bossOyun.id;
@@ -2806,11 +3282,7 @@ Boss listesi, boss ölümleri ve oyun toplamı korunur.` })) {
     const oyun = OYUNLAR.find(o => o.id === seciliOyun) || OYUNLAR[0];
     el('oyunAlt').textContent = oyun.alt;
     document.querySelector('.kutuphane').dataset.oyun = oyun.id;
-    // Boss listesi de seçili oyunun renklerine bürünür
-    el('sekme-bosslar').dataset.oyun = oyun.id;
-    el('listeOyun').textContent = oyun.ad;
-    el('listeDiyar').textContent = oyun.diyar;
-    el('listeBaslik').dataset.filigran = oyun.kisa;
+    listeOyunuGuncelle((sonVeri && sonVeri.hedefler) || []);
     const kutu = el('paketler');
     kutu.innerHTML = '';
     const paketKart = (ad, sayi, etiket, liste, ana) => {
@@ -2946,7 +3418,7 @@ Boss listesi, boss ölümleri ve oyun toplamı korunur.` })) {
   el('yedekAl').addEventListener('click', () => {
     if (!sonVeri) { yedekMesaj('Sayaç kapalı, yedek alınamadı.', true); return; }
     const hedefler = (sonVeri.hedefler || []).map(h => {
-      const k = { ad: h.ad, oyun: h.oyun || (bossOyunu(h) || {}).id || null, durum: h.durum, olum: h.olum ?? null, sure: h.sure ?? null };
+      const k = { ad: h.ad, oyun: h.oyun || (bossOyunu(h) || {}).id || null, durum: h.durum, olum: h.olum ?? null, sure: h.sure ?? null, zaman: h.zaman ?? null };
       // Aktif bossun o anki sayısı da yedeğe girsin
       if (h.durum === 'aktif' && sonVeri.hazir) { k.olum = sonVeri.boss; k.sure = sonVeri.bossSure ?? null; }
       return k;
@@ -2988,18 +3460,62 @@ Boss listesi, boss ölümleri ve oyun toplamı korunur.` })) {
       mesaj: `Yedek tarihi: ${tarih}\nMevcut boss listesinin yerine geçer.`, detay: liste.map(h => h.olum != null ? `${h.ad} · ${h.olum}` : h.ad),
     });
     if (!tamam) return;
-    api({ islem: 'yedekyukle', hedefler: liste.map(h => ({ ad: h.ad, oyun: h.oyun ?? null, durum: h.durum, olum: h.olum ?? null, sure: h.sure ?? null })) });
+    api({ islem: 'yedekyukle', hedefler: liste.map(h => ({ ad: h.ad, oyun: h.oyun ?? null, durum: h.durum, olum: h.olum ?? null, sure: h.sure ?? null, zaman: h.zaman ?? null })) });
     yedekMesaj(`Yedek yüklendi: ${liste.length} boss.`);
   });
 
-  // OBS linkleri
+  // OBS linkleri: seçeneklerden link oluştur, önizlemeyi sadece sekme açıkken yükle
   const kok = ADRES || location.origin;
-  document.querySelectorAll('.link').forEach(satir => {
-    const kod = satir.querySelector('.link-url');
-    const url = kok + kod.dataset.yol;
-    kod.textContent = url;
+  let obsAcik = false;
+  function obsUrl(kart) {
+    const q = new URLSearchParams();
+    kart.querySelectorAll('.obs-secim').forEach(g => {
+      const b = g.querySelector('button.secili');
+      if (b && b.dataset.deger !== '') q.set(g.dataset.param, b.dataset.deger);
+    });
+    const qs = q.toString();
+    return kok + kart.dataset.yol + (qs ? '?' + qs : '');
+  }
+  function obsOlcekle(kart) {
+    const kutu = kart.querySelector('.obs-onizle');
+    const sahne = kart.querySelector('.obs-sahne');
+    const ifr = kart.querySelector('iframe');
+    const g = +kart.dataset.g, y = +kart.dataset.y;
+    const enGenis = kutu.clientWidth - 36, enUzun = (kutu.classList.contains('uzun') ? 420 : 220);
+    const k = Math.min(1, enGenis / g, enUzun / y);
+    ifr.style.width = g + 'px'; ifr.style.height = y + 'px';
+    ifr.style.transform = `scale(${k})`;
+    sahne.style.width = Math.round(g * k) + 'px'; sahne.style.height = Math.round(y * k) + 'px';
+  }
+  function obsGuncelle(kart) {
+    const url = obsUrl(kart);
+    kart.querySelector('.link-url').textContent = url;
+    kart.dataset.url = url;
+    const ifr = kart.querySelector('iframe');
+    if (obsAcik) { if (ifr.dataset.src !== url) { ifr.dataset.src = url; ifr.src = url; } }
+    else if (ifr.dataset.src) { ifr.dataset.src = ''; ifr.removeAttribute('src'); }
+  }
+  document.querySelectorAll('.obs-kart').forEach(kart => {
+    kart.querySelectorAll('.obs-secim').forEach(g => g.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      g.querySelectorAll('button').forEach(x => x.classList.toggle('secili', x === b));
+      obsGuncelle(kart);
+    }));
+    obsGuncelle(kart);
+  });
+  const obsDurumu = () => {
+    obsAcik = el('sekme-obs').classList.contains('acik');
+    document.querySelectorAll('.obs-kart').forEach(k => { obsGuncelle(k); if (obsAcik) obsOlcekle(k); });
+  };
+  document.querySelectorAll('.sekme-btn').forEach(b => b.addEventListener('click', () => setTimeout(obsDurumu, 0)));
+  window.addEventListener('resize', () => { if (obsAcik) document.querySelectorAll('.obs-kart').forEach(obsOlcekle); });
+  obsDurumu();
+  document.querySelectorAll('.obs-link').forEach(satir => {
+    const kart = satir.closest('.obs-kart');
     const btn = satir.querySelector('.kopyala');
     btn.addEventListener('click', async () => {
+      const url = kart.dataset.url;
       let oldu = false;
       try { await navigator.clipboard.writeText(url); oldu = true; } catch (e) {
         const ta = document.createElement('textarea');
@@ -3011,6 +3527,334 @@ Boss listesi, boss ölümleri ve oyun toplamı korunur.` })) {
       btn.classList.toggle('tamam', oldu);
       setTimeout(() => { btn.textContent = 'Kopyala'; btn.classList.remove('tamam'); }, 1800);
     });
+  });
+
+  // ---- Arayüz dili (TR / EN) ----
+  const T = (m) => window.EmberDil ? EmberDil.t(m) : m;
+  const dilKod = () => (window.EmberDil && EmberDil.dil === 'en') ? 'en' : 'tr';
+  const yerel = () => dilKod() === 'en' ? 'en-GB' : 'tr-TR';
+  function dilDugmeleri() {
+    document.querySelectorAll('.dil-btn').forEach(b => {
+      const s = b.dataset.dil === dilKod();
+      b.classList.toggle('secili', s);
+      b.setAttribute('aria-pressed', String(s));
+    });
+  }
+  let sunucuDil = null;
+  function dilEsitle(d) {
+    if (!d || d === sunucuDil) return;
+    sunucuDil = d;
+    if (window.EmberDil) EmberDil.ayarla(d);
+    dilDugmeleri();
+  }
+  document.querySelectorAll('.dil-btn').forEach(b => b.addEventListener('click', () => {
+    if (window.EmberDil) EmberDil.ayarla(b.dataset.dil);
+    sunucuDil = b.dataset.dil;
+    dilDugmeleri();
+    api({ islem: 'ayar', dil: b.dataset.dil });
+  }));
+  if (window.EmberDil) EmberDil.degisince(() => { if (sonVeri) { sonJson = ''; istatistikCiz(sonVeri, true); } });
+  dilDugmeleri();
+
+  // ---- İstatistik sekmesi ----
+  const olumYaz = (n) => T(`${n} ölüm`);
+  const bossYaz = (n) => T(`${n} boss`);
+  function sureKisa(sn) {
+    const t = Math.max(0, Math.floor(sn || 0));
+    const sa = Math.floor(t / 3600), dk = Math.floor((t % 3600) / 60);
+    if (dilKod() === 'en') return sa ? `${sa}h ${dk}m` : `${dk}m`;
+    return sa ? `${sa} sa ${dk} dk` : `${dk} dk`;
+  }
+  // Aktif bossun canlı sayısı da hesaba girsin
+  function bossKayitlari(v) {
+    return (v.hedefler || []).map(h => {
+      const k = Object.assign({}, h);
+      if (h.durum === 'aktif' && v.hazir) { k.olum = v.boss; k.sure = v.bossSure; }
+      return k;
+    });
+  }
+  function barSatiri(kutu, ad, alt, deger, oran, ipucu) {
+    const s = document.createElement('div');
+    s.className = 'ist-bar-satir';
+    s.title = ipucu || '';
+    const a = document.createElement('span'); a.className = 'ist-bar-ad'; a.lang = 'en'; a.textContent = ad;
+    if (alt) { const k = document.createElement('small'); k.textContent = alt; a.append(k); }
+    const d = document.createElement('span'); d.className = 'ist-bar-deger'; d.textContent = deger;
+    const r = document.createElement('div'); r.className = 'ist-bar-ray';
+    const f = document.createElement('div'); f.className = 'ist-bar-dolgu'; f.style.width = Math.max(0, Math.min(100, oran * 100)) + '%';
+    r.append(f);
+    s.append(a, d, r);
+    kutu.append(s);
+  }
+  function bosYaz(kutu, metin) {
+    const b = document.createElement('div'); b.className = 'ist-bos'; b.textContent = metin; kutu.append(b);
+  }
+  let sonIstJson = '';
+  function istatistikCiz(v, zorla) {
+    const kayit = bossKayitlari(v);
+    const json = JSON.stringify([kayit, v.yayinGecmisi, v.oturum, v.yayinBaslangic, dilKod()]);
+    if (!zorla && json === sonIstJson) return;
+    sonIstJson = json;
+
+    const denenen = kayit.filter(h => h.olum != null);
+    const kesilen = kayit.filter(h => h.durum === 'tamam');
+    const toplamOlum = denenen.reduce((n, h) => n + (h.olum || 0), 0);
+    const kesilenOlum = kesilen.reduce((n, h) => n + (h.olum || 0), 0);
+    const toplamSure = denenen.reduce((n, h) => n + (h.sure || 0), 0);
+    el('staToplam').textContent = toplamOlum;
+    el('staToplamAlt').textContent = bossYaz(denenen.length).replace(/^(\d+) /, '$1 ') + (dilKod() === 'en' ? ' attempted' : ' denendi');
+    el('staKesilen').textContent = `${kesilen.length} / ${kayit.length}`;
+    el('staKesilenAlt').textContent = kayit.length ? `%${Math.round(kesilen.length / kayit.length * 100)}`.replace(/^%(\d+)$/, dilKod() === 'en' ? '$1%' : '%$1') : '';
+    el('staOrt').textContent = kesilen.length ? (kesilenOlum / kesilen.length).toLocaleString(yerel(), { maximumFractionDigits: 1 }) : '–';
+    el('staOrtAlt').textContent = dilKod() === 'en' ? 'deaths per defeated boss' : 'kesilen boss başına ölüm';
+    el('staSure').textContent = toplamSure ? sureKisa(toplamSure) : '–';
+    const enUzun = denenen.slice().sort((a, b) => (b.sure || 0) - (a.sure || 0))[0];
+    el('staSureAlt').textContent = enUzun && enUzun.sure ? `${dilKod() === 'en' ? 'Longest' : 'En uzun'}: ${enUzun.ad}` : '';
+
+    // En çok öldüren 6 boss
+    const enCok = el('staEnCok'); enCok.innerHTML = '';
+    const sirali = denenen.filter(h => h.olum > 0).sort((a, b) => b.olum - a.olum).slice(0, 6);
+    if (!sirali.length) bosYaz(enCok, T('Henüz kayıtlı ölüm yok. Bir bossu kesince veya başarısız işaretleyince burada görünür.'));
+    const max = sirali.length ? sirali[0].olum : 1;
+    sirali.forEach(h => {
+      const oyun = bossOyunu(h);
+      barSatiri(enCok, h.ad, T(ETIKET[h.durum] || ''), olumYaz(h.olum), h.olum / max,
+        [oyun ? oyun.ad : '', h.sure ? formatSure(h.sure) : ''].filter(Boolean).join(' · '));
+    });
+
+    // Oyunlara göre ölümler
+    const oyunKutu = el('staOyun'); oyunKutu.innerHTML = '';
+    const gruplar = new Map();
+    kayit.forEach(h => {
+      const o = bossOyunu(h);
+      const id = o ? o.id : 'diger';
+      const g = gruplar.get(id) || { ad: o ? o.ad : T('Diğer'), olum: 0, kesilen: 0, toplam: 0 };
+      g.olum += h.olum || 0; g.toplam++; if (h.durum === 'tamam') g.kesilen++;
+      gruplar.set(id, g);
+    });
+    const oyunlar = [...gruplar.values()].filter(g => g.olum > 0 || g.kesilen > 0).sort((a, b) => b.olum - a.olum);
+    if (!oyunlar.length) bosYaz(oyunKutu, T('Henüz kayıtlı ölüm yok. Bir bossu kesince veya başarısız işaretleyince burada görünür.'));
+    const oyunMax = Math.max(1, ...oyunlar.map(g => g.olum));
+    oyunlar.forEach(g => barSatiri(oyunKutu, g.ad, T(`${g.kesilen} / ${g.toplam} kesildi`), olumYaz(g.olum), g.olum / oyunMax, ''));
+
+    // Yayın geçmişi: son 11 yayın + şu anki yayın
+    const yKutu = el('staYayin'); yKutu.innerHTML = '';
+    const gecmis = (v.yayinGecmisi || []).slice(-11).map(y => ({ olum: y.olum, kesilen: y.kesilen, bas: y.bas, bit: y.bit, simdi: false }));
+    if (v.hazir) gecmis.push({ olum: v.oturum || 0, kesilen: buYayinBitenler(v).filter(h => h.durum === 'tamam').length, bas: v.yayinBaslangic, simdi: true });
+    if (gecmis.length < 2 && !(v.yayinGecmisi || []).length) {
+      bosYaz(yKutu, T('Henüz biten yayın yok. "Yayın sıfırla" ile yeni yayına geçince önceki yayın burada görünür.'));
+      return;
+    }
+    const sutunlar = document.createElement('div'); sutunlar.className = 'ist-sutunlar';
+    const etiketler = document.createElement('div'); etiketler.className = 'ist-sutun-etiketler';
+    const yMax = Math.max(1, ...gecmis.map(y => y.olum));
+    const tarih = (s) => s ? new Date(s * 1000).toLocaleDateString(yerel(), { day: '2-digit', month: '2-digit' }) : '–';
+    gecmis.forEach(y => {
+      const s = document.createElement('div'); s.className = 'ist-sutun' + (y.simdi ? ' simdi' : '');
+      s.title = `${y.simdi ? T('Bu yayın') : tarih(y.bit || y.bas)} · ${olumYaz(y.olum)} · ${T(`${y.kesilen} kesildi`)}`;
+      const d = document.createElement('span'); d.className = 'ist-sutun-deger'; d.textContent = y.olum;
+      const b = document.createElement('div'); b.className = 'ist-sutun-bar'; b.style.height = `calc(${(y.olum / yMax) * 100}% - 22px)`;
+      s.append(d, b); sutunlar.append(s);
+      const e = document.createElement('span'); e.className = 'ist-sutun-etiket' + (y.simdi ? ' simdi' : '');
+      e.textContent = y.simdi ? T('Bu yayın') : tarih(y.bit || y.bas);
+      etiketler.append(e);
+    });
+    yKutu.append(sutunlar, etiketler);
+  }
+
+  // ---- Yayın sonu özeti ----
+  function buYayinBitenler(v) {
+    const bas = v.yayinBaslangic || 0;
+    return (v.hedefler || []).filter(h => h.zaman != null && h.zaman >= bas && (h.durum === 'tamam' || h.durum === 'basarisiz'));
+  }
+  function ozetVerisi(v) {
+    const biten = buYayinBitenler(v).sort((a, b) => a.zaman - b.zaman);
+    const kesilen = biten.filter(h => h.durum === 'tamam');
+    const adaylar = biten.slice();
+    const aktif = bossKayitlari(v).find(h => h.durum === 'aktif');
+    if (aktif && aktif.olum) adaylar.push(aktif);
+    const enZor = adaylar.filter(h => h.olum > 0).sort((a, b) => b.olum - a.olum)[0] || null;
+    const simdi = Date.now() / 1000;
+    const sure = v.yayinBaslangic ? simdi - v.yayinBaslangic : 0;
+    // Oyun: okunan oyun, yoksa bu yayında en çok boss kesilen oyun
+    let oyun = v.oyunAdi || '';
+    if (!oyun) {
+      const say = new Map();
+      biten.forEach(h => { const o = bossOyunu(h); if (o) say.set(o.ad, (say.get(o.ad) || 0) + 1); });
+      oyun = [...say.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0])[0] || '';
+    }
+    return { olum: v.hazir ? (v.oturum || 0) : null, kesilen, basarisiz: biten.length - kesilen.length, enZor,
+             sure: sure > 0 && sure < 86400 ? sure : null, oyun, tarih: new Date() };
+  }
+
+  function yuvarlakDikdortgen(c, x, y, w, h, r) {
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  function sigdir(c, metin, maxW) {
+    if (c.measureText(metin).width <= maxW) return metin;
+    let m = metin;
+    while (m.length > 1 && c.measureText(m + '…').width > maxW) m = m.slice(0, -1);
+    return m + '…';
+  }
+
+  async function ozetCiz(o) {
+    try { await Promise.all([document.fonts.load('700 120px Cinzel'), document.fonts.load('600 20px Inter'), document.fonts.load('800 20px Inter')]); } catch (e) {}
+    const cv = el('ozetCanvas'), c = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    const ALTIN = '#dcb76b', ALTIN_ACIK = '#f4dc9f', YAZI = '#f4f1ea', SOLUK = '#8b8d96', KOR = '#ee7a32';
+    const SERIF = 'Cinzel, Georgia, serif', UI = 'Inter, "Segoe UI", sans-serif';
+
+    // Arka plan
+    c.fillStyle = '#08080b'; c.fillRect(0, 0, W, H);
+    let g = c.createRadialGradient(W * 0.25, H * 1.05, 20, W * 0.25, H * 1.05, 620);
+    g.addColorStop(0, 'rgba(238,122,50,0.34)'); g.addColorStop(1, 'rgba(238,122,50,0)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    g = c.createRadialGradient(W * 0.5, -120, 10, W * 0.5, -120, 700);
+    g.addColorStop(0, 'rgba(220,183,107,0.16)'); g.addColorStop(1, 'rgba(220,183,107,0)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    // Kor parçacıkları
+    let tohum = 7;
+    const rnd = () => { tohum = (tohum * 9301 + 49297) % 233280; return tohum / 233280; };
+    for (let i = 0; i < 70; i++) {
+      const x = rnd() * W, y = H * 0.35 + rnd() * H * 0.65, r = 0.6 + rnd() * 2.2;
+      c.fillStyle = `rgba(255,${140 + Math.floor(rnd() * 80)},70,${0.15 + rnd() * 0.5})`;
+      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+    }
+    // Çerçeve
+    c.strokeStyle = 'rgba(220,183,107,0.45)'; c.lineWidth = 2;
+    yuvarlakDikdortgen(c, 18, 18, W - 36, H - 36, 22); c.stroke();
+    c.strokeStyle = 'rgba(220,183,107,0.14)'; c.lineWidth = 1;
+    yuvarlakDikdortgen(c, 28, 28, W - 56, H - 56, 16); c.stroke();
+
+    // Üst: marka ve tarih
+    c.textBaseline = 'alphabetic';
+    c.fillStyle = ALTIN_ACIK; c.font = `700 30px ${SERIF}`; c.textAlign = 'left';
+    c.fillText('EMBERLOG', 64, 86);
+    c.fillStyle = SOLUK; c.font = `700 14px ${UI}`;
+    c.fillText(T('YAYIN ÖZETİ').split('').join(String.fromCharCode(8202)), 66, 112);
+    c.textAlign = 'right';
+    c.fillStyle = YAZI; c.font = `600 20px ${UI}`;
+    c.fillText(o.tarih.toLocaleDateString(yerel(), { day: 'numeric', month: 'long', year: 'numeric' }), W - 64, 84);
+    if (o.oyun) { c.fillStyle = ALTIN; c.font = `600 16px ${SERIF}`; c.fillText(o.oyun.toLocaleUpperCase('en'), W - 64, 110); }
+
+    // Ayraç
+    g = c.createLinearGradient(64, 0, W - 64, 0);
+    g.addColorStop(0, 'rgba(220,183,107,0)'); g.addColorStop(0.5, 'rgba(220,183,107,0.5)'); g.addColorStop(1, 'rgba(220,183,107,0)');
+    c.fillStyle = g; c.fillRect(64, 136, W - 128, 1);
+
+    // Sol: büyük ölüm sayısı
+    const solX = 64, solW = 500;
+    c.textAlign = 'left';
+    c.fillStyle = SOLUK; c.font = `700 15px ${UI}`;
+    c.fillText(T('Yayın ölümü').toLocaleUpperCase(yerel()), solX, 190);
+    c.save();
+    c.shadowColor = 'rgba(238,122,50,0.55)'; c.shadowBlur = 40;
+    g = c.createLinearGradient(0, 210, 0, 360);
+    g.addColorStop(0, '#fff1cf'); g.addColorStop(0.55, ALTIN); g.addColorStop(1, '#a57b35');
+    c.fillStyle = g; c.font = `700 170px ${SERIF}`;
+    c.fillText(o.olum == null ? '–' : String(o.olum), solX - 6, 352);
+    c.restore();
+
+    // Sol alt: üç küçük kutu
+    const kutular = [
+      [T('Kesilen boss'), String(o.kesilen.length) + (o.basarisiz ? `  ·  ${o.basarisiz} ✗` : '')],
+      [T('Yayın süresi'), o.sure ? sureKisa(o.sure) : '–'],
+      [T('En zorlu boss'), o.enZor ? o.enZor.ad : '–', o.enZor ? olumYaz(o.enZor.olum) : ''],
+    ];
+    const ky = 400, kh = 92, kw = (solW - 24) / 2;
+    kutular.forEach((k, i) => {
+      const x = solX + (i === 2 ? 0 : i * (kw + 24)), y = i === 2 ? ky + kh + 18 : ky, w = i === 2 ? solW : kw;
+      c.fillStyle = 'rgba(255,255,255,0.04)'; yuvarlakDikdortgen(c, x, y, w, kh, 14); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,0.08)'; c.lineWidth = 1; c.stroke();
+      c.fillStyle = SOLUK; c.font = `600 14px ${UI}`; c.textAlign = 'left';
+      c.fillText(k[0], x + 18, y + 32);
+      c.fillStyle = YAZI; c.font = `700 ${i === 2 ? 24 : 30}px ${i === 2 ? UI : SERIF}`;
+      const genislik = w - 36 - (k[2] ? 130 : 0);
+      c.fillText(sigdir(c, k[1], genislik), x + 18, y + 72);
+      if (k[2]) { c.fillStyle = KOR; c.font = `800 18px ${UI}`; c.textAlign = 'right'; c.fillText(k[2], x + w - 18, y + 72); }
+    });
+
+    // Sağ: bu yayında kesilenler
+    const sagX = 620, sagW = W - 64 - sagX;
+    c.fillStyle = 'rgba(0,0,0,0.28)'; yuvarlakDikdortgen(c, sagX, 168, sagW, 434, 18); c.fill();
+    c.strokeStyle = 'rgba(220,183,107,0.18)'; c.lineWidth = 1; c.stroke();
+    c.fillStyle = ALTIN; c.font = `700 18px ${SERIF}`; c.textAlign = 'left';
+    c.fillText(T('Bu yayında kesilenler').toLocaleUpperCase(yerel()), sagX + 24, 208);
+    const satirlar = o.kesilen.slice(0, 8);
+    if (!satirlar.length) {
+      c.fillStyle = SOLUK; c.font = `500 17px ${UI}`;
+      c.fillText(T('Bu yayında henüz boss kesilmedi'), sagX + 24, 250);
+    }
+    satirlar.forEach((h, i) => {
+      const y = 252 + i * 42;
+      c.fillStyle = ALTIN; c.font = `800 16px ${UI}`; c.textAlign = 'left';
+      c.fillText('✓', sagX + 24, y);
+      c.fillStyle = YAZI; c.font = `600 18px ${UI}`;
+      c.fillText(sigdir(c, h.ad, sagW - 200), sagX + 50, y);
+      c.textAlign = 'right';
+      c.fillStyle = h.olum ? KOR : SOLUK; c.font = `800 17px ${UI}`;
+      c.fillText(olumYaz(h.olum || 0), sagX + sagW - 24, y);
+      if (i < satirlar.length - 1) { c.fillStyle = 'rgba(255,255,255,0.06)'; c.fillRect(sagX + 24, y + 16, sagW - 48, 1); }
+    });
+    if (o.kesilen.length > satirlar.length) {
+      c.fillStyle = SOLUK; c.font = `600 15px ${UI}`; c.textAlign = 'left';
+      c.fillText(T(`+${o.kesilen.length - satirlar.length} boss daha`), sagX + 50, 252 + satirlar.length * 42);
+    }
+
+    // Alt bilgi
+    c.textAlign = 'center'; c.fillStyle = 'rgba(139,141,150,0.8)'; c.font = `600 13px ${UI}`;
+    c.fillText('Emberlog · github.com/efekanerdogan/Emberlog', W / 2, H - 40);
+  }
+
+  function ozetMetni(o) {
+    const en = dilKod() === 'en';
+    const satir = [
+      `🔥 Emberlog · ${T('Yayın sonu özeti')} · ${o.tarih.toLocaleDateString(yerel())}${o.oyun ? ' · ' + o.oyun : ''}`,
+      `💀 ${T('Yayın ölümü')}: ${o.olum ?? '–'}`,
+      `⚔️ ${T('Kesilen boss')}: ${o.kesilen.length}${o.basarisiz ? ` (${o.basarisiz} ✗)` : ''}`,
+    ];
+    if (o.sure) satir.push(`⏱️ ${T('Yayın süresi')}: ${sureKisa(o.sure)}`);
+    if (o.enZor) satir.push(`😤 ${T('En zorlu boss')}: ${o.enZor.ad} (${olumYaz(o.enZor.olum)})`);
+    if (o.kesilen.length) {
+      satir.push('', `${T('Bu yayında kesilenler')}:`);
+      o.kesilen.forEach(h => satir.push(`✓ ${h.ad} · ${olumYaz(h.olum || 0)}`));
+    }
+    return satir.join('\n');
+  }
+
+  let sonOzet = null;
+  async function ozetAc() {
+    if (!sonVeri) return;
+    sonOzet = ozetVerisi(sonVeri);
+    const perde = el('ozet');
+    perde.hidden = false;
+    requestAnimationFrame(() => perde.classList.add('acik'));
+    await ozetCiz(sonOzet);
+    el('ozetIndir').focus();
+  }
+  function ozetKapat() {
+    const perde = el('ozet');
+    perde.classList.remove('acik');
+    setTimeout(() => { perde.hidden = true; }, 180);
+  }
+  el('ozetAc').addEventListener('click', ozetAc);
+  el('ozetKapat').addEventListener('click', ozetKapat);
+  el('ozet').addEventListener('mousedown', (e) => { if (e.target.id === 'ozet') ozetKapat(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !el('ozet').hidden) ozetKapat(); });
+  el('ozetIndir').addEventListener('click', () => {
+    const d = new Date(), p = (n) => String(n).padStart(2, '0');
+    const a = document.createElement('a');
+    a.href = el('ozetCanvas').toDataURL('image/png');
+    a.download = `emberlog-${dilKod() === 'en' ? 'stream-summary' : 'yayin-ozeti'}_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.png`;
+    document.body.append(a); a.click(); a.remove();
+  });
+  el('ozetKopyala').addEventListener('click', async () => {
+    if (!sonOzet) return;
+    const b = el('ozetKopyala');
+    try { await navigator.clipboard.writeText(ozetMetni(sonOzet)); b.textContent = 'Kopyalandı ✓'; }
+    catch { b.textContent = 'Kopyalanamadı'; }
+    setTimeout(() => { b.textContent = 'Metni kopyala'; }, 1600);
   });
 
   yenile();

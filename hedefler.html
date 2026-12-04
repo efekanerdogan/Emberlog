@@ -16,6 +16,7 @@
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { background: transparent; overflow: hidden; }
+html { color-scheme: dark; }
 body { padding: 8px; }
 
 .liste {
@@ -113,6 +114,7 @@ body { padding: 8px; }
   const IKON = { tamam: '✓', basarisiz: '✗', aktif: '▶', bekliyor: '' };
   let oncekiDurumlar = new Map();
   let sonJson = '';
+  let dilEn = false;
 
   function formatSure(sn) {
     const t = Math.max(0, Math.floor(sn));
@@ -152,7 +154,7 @@ body { padding: 8px; }
       // Kesilen/başarısız bosslar ve yarıda bırakılıp başka bossa geçilenler
       if (h.durum === 'tamam' || h.durum === 'basarisiz' || (h.durum === 'bekliyor' && h.olum != null)) {
         const parcalar = [];
-        if (olumGoster && h.olum != null) parcalar.push(`${h.olum} ölüm`);
+        if (olumGoster && h.olum != null) parcalar.push(dilEn ? `${h.olum} ${h.olum === 1 ? 'death' : 'deaths'}` : `${h.olum} ölüm`);
         if (sureGoster && h.sure != null) parcalar.push(formatSure(h.sure));
         if (parcalar.length) {
           const not = document.createElement('span');
@@ -172,6 +174,12 @@ body { padding: 8px; }
     const yeniMap = new Map();
     hedefler.forEach((h, idx) => yeniMap.set(`${idx}:${h.ad}`, h.durum));
     oncekiDurumlar = yeniMap;
+    // Limit yoksa liste kaynak penceresinden taşabilir: aktif bossu görünür tut
+    if (gorunen.length === hedefler.length) {
+      const aktif = kutu.querySelector('.kisi.aktif');
+      if (aktif) aktif.scrollIntoView({ block: 'center' });
+      else window.scrollTo(0, 0);
+    }
   }
 
   async function guncelle() {
@@ -181,7 +189,8 @@ body { padding: 8px; }
       const sureGoster = sabitSure !== null ? sabitSure : (v.sureGoster !== false);
       const limit = sabitLimit !== null ? sabitLimit : (v.listeLimit || 0);
       const hedefler = v.hedefler || [];
-      const json = JSON.stringify({ hedefler, sureGoster, limit });
+      dilEn = v.dil === 'en';
+      const json = JSON.stringify({ hedefler, sureGoster, limit, dilEn });
       if (json === sonJson) return;
       sonJson = json;
       ciz(hedefler, sureGoster, limit);

@@ -1071,9 +1071,12 @@ function Get-AktifGrup {
 }
 
 # oyun: bossun hangi oyundan oldugu (panelde satir o oyunun renginde gorunur)
-function New-Hedef([string]$ad, [string]$durum = 'bekliyor', $olum = $null, $sure = $null, $oyun = $null) {
-    return [ordered]@{ ad = $ad; durum = $durum; olum = $olum; sure = $sure; oyun = (Get-OyunId $oyun) }
+# zaman: boss kesildiginde/basarisiz isaretlendiginde (unix saniye); yayin sonu ozeti icin
+function New-Hedef([string]$ad, [string]$durum = 'bekliyor', $olum = $null, $sure = $null, $oyun = $null, $zaman = $null) {
+    return [ordered]@{ ad = $ad; durum = $durum; olum = $olum; sure = $sure; oyun = (Get-OyunId $oyun); zaman = $zaman }
 }
+
+function Get-UnixZaman { return [int64][DateTimeOffset]::UtcNow.ToUnixTimeSeconds() }
 
 # ---- Durum ----------------------------------------------------
 $s = [ordered]@{
@@ -1097,6 +1100,9 @@ $s = [ordered]@{
     elleMod          = $false   # elle sayim: oyunun belleginden okumaz, olumler +1/-1 ile sayilir
     elleToplam       = 0        # elle sayimdaki toplam olum
     tuslar           = (Get-VarsayilanTuslar)
+    dil              = 'tr'     # arayuz dili: 'tr' | 'en'
+    yayinBaslangicTarih = $null # bu yayinin baslangici (unix saniye)
+    yayinGecmisi     = New-Object System.Collections.ArrayList  # biten yayinlarin ozeti (en fazla 50)
     hedefler         = New-Object System.Collections.ArrayList
 }
 if (-not $Sifirla -and (Test-Path $durumDosyasi)) {
@@ -1140,11 +1146,20 @@ if (-not $Sifirla -and (Test-Path $durumDosyasi)) {
                 if ($gecerliDurum -notcontains $d) { $d = 'bekliyor' }
                 $o = $null; if ($null -ne $h.olum) { $o = [int]$h.olum }
                 $sr = $null; if ($null -ne $h.sure) { $sr = [int]$h.sure }
-                [void]$s.hedefler.Add((New-Hedef ([string]$h.ad) $d $o $sr $h.oyun))
+                $z = $null; if ($null -ne $h.zaman) { $z = [int64]$h.zaman }
+                [void]$s.hedefler.Add((New-Hedef ([string]$h.ad) $d $o $sr $h.oyun $z))
+            }
+        }
+        if (@('tr', 'en') -contains [string]$j.dil) { $s.dil = [string]$j.dil }
+        if ($null -ne $j.yayinBaslangicTarih) { $s.yayinBaslangicTarih = [int64]$j.yayinBaslangicTarih }
+        foreach ($y in @($j.yayinGecmisi)) {
+            if ($null -ne $y -and $null -ne $y.bit) {
+                [void]$s.yayinGecmisi.Add([ordered]@{ bas = $y.bas; bit = [int64]$y.bit; olum = [int]$y.olum; kesilen = [int]$y.kesilen; basarisiz = [int]$y.basarisiz })
             }
         }
     } catch { }
 }
+if ($null -eq $s.yayinBaslangicTarih) { $s.yayinBaslangicTarih = Get-UnixZaman }
 
 function Save-Durum {
     [IO.File]::WriteAllText($durumDosyasi, ($s | ConvertTo-Json -Depth 5 -Compress), $utf8)
@@ -1226,11 +1241,13 @@ function Set-HedefDurum([int]$i, [string]$d) {
         $s.hedefler[$i].durum = 'bekliyor'
         $s.hedefler[$i].olum = $null
         $s.hedefler[$i].sure = $null
+        $s.hedefler[$i].zaman = $null
         if ($oncekiDurum -eq 'aktif') { Reset-BossSayac }
         return
     }
 
     # tamam / basarisiz: aktif bosssa o anki sayaci kaydet, sayaci bir sonraki boss icin sifirla
+    if ($oncekiDurum -ne $d) { $s.hedefler[$i].zaman = Get-UnixZaman }
     if ($oncekiDurum -eq 'aktif') {
         Save-AktifSayac $i
         $s.hedefler[$i].durum = $d
@@ -1247,6 +1264,7 @@ function Invoke-BossBitir([string]$durum, [string]$olay) {
     if ($a -ge 0) {
         Save-AktifSayac $a
         $s.hedefler[$a].durum = $durum
+        $s.hedefler[$a].zaman = Get-UnixZaman
         for ($k = $a + 1; $k -lt $s.hedefler.Count; $k++) {
             if ($s.hedefler[$k].durum -eq 'bekliyor') { $sonraki = $k; break }
         }
@@ -1419,7 +1437,7 @@ function Invoke-Api($b) {
             }
         }
         'hepsibekliyor' {
-            foreach ($h in $s.hedefler) { $h.durum = 'bekliyor'; $h.olum = $null; $h.sure = $null }
+            foreach ($h in $s.hedefler) { $h.durum = 'bekliyor'; $h.olum = $null; $h.sure = $null; $h.zaman = $null }
             Reset-BossSayac
         }
         'temizle'  { $s.hedefler.Clear(); Reset-BossSayac }
@@ -1432,9 +1450,10 @@ function Invoke-Api($b) {
                 if ($gecerliDurum -notcontains $d) { $d = 'bekliyor' }
                 $o = $null; if ($null -ne $h.olum) { $o = [Math]::Max(0, [int]$h.olum) }
                 $sr = $null; if ($null -ne $h.sure) { $sr = [Math]::Max(0, [int]$h.sure) }
+                $z = $null; if ($null -ne $h.zaman) { $z = [int64]$h.zaman }
                 # Birden fazla aktif varsa sadece ilki aktif kalsin
                 if ($d -eq 'aktif' -and @($yeniListe | Where-Object { $_.durum -eq 'aktif' }).Count -gt 0) { $d = 'bekliyor' }
-                [void]$yeniListe.Add((New-Hedef ([string]$h.ad).Trim() $d $o $sr $h.oyun))
+                [void]$yeniListe.Add((New-Hedef ([string]$h.ad).Trim() $d $o $sr $h.oyun $z))
             }
             $s.hedefler = $yeniListe
             # Aktif boss varsa sayac onun yedekteki degerinden devam eder
@@ -1442,6 +1461,17 @@ function Invoke-Api($b) {
             Show-Durum 'YEDEK YUKLENDI'
         }
         'oturumsifirla' {
+            # Biten yayinin ozetini gecmise ekle (istatistik sekmesindeki yayin grafigi icin)
+            $bas = $s.yayinBaslangicTarih
+            $simdi = Get-UnixZaman
+            $biten = @($s.hedefler | Where-Object { $null -ne $_.zaman -and $null -ne $bas -and $_.zaman -ge $bas })
+            $kesilen = @($biten | Where-Object { $_.durum -eq 'tamam' }).Count
+            $basarisiz = @($biten | Where-Object { $_.durum -eq 'basarisiz' }).Count
+            if ($script:oturum -gt 0 -or $kesilen -gt 0 -or $basarisiz -gt 0) {
+                [void]$s.yayinGecmisi.Add([ordered]@{ bas = $bas; bit = $simdi; olum = [int]$script:oturum; kesilen = $kesilen; basarisiz = $basarisiz })
+                while ($s.yayinGecmisi.Count -gt 50) { $s.yayinGecmisi.RemoveAt(0) }
+            }
+            $s.yayinBaslangicTarih = $simdi
             if ($null -ne $script:toplam) {
                 $s.oturumBaslangic = $script:toplam
                 Update-Sayilar; Write-Dosyalar; Show-Durum 'OTURUM SIFIR'
@@ -1452,6 +1482,7 @@ function Invoke-Api($b) {
                 $wb = ([string]$b.widgetBaslik).Trim()
                 $s.widgetBaslik = if ($wb) { $wb } else { 'ÖLÜM' }
             }
+            if (@('tr', 'en') -contains [string]$b.dil) { $s.dil = [string]$b.dil }
             if ($null -ne $b.widgetBossGoster) { $s.widgetBossGoster = [bool]$b.widgetBossGoster }
             if ($null -ne $b.sureGoster)       { $s.sureGoster       = [bool]$b.sureGoster }
             if ($null -ne $b.otoTani)          { $s.otoTani          = [bool]$b.otoTani }
@@ -1526,6 +1557,9 @@ function Get-DurumJson {
         sureGoster       = [bool]$s.sureGoster
         listeLimit       = [int]$s.listeLimit
         tuslar           = $s.tuslar
+        dil              = $s.dil
+        yayinBaslangic   = $s.yayinBaslangicTarih
+        yayinGecmisi     = @($s.yayinGecmisi)
         hedefler         = $s.hedefler
     }
     return ($veri | ConvertTo-Json -Depth 5 -Compress)
@@ -1573,6 +1607,7 @@ function Send-Yanit($ctx) {
             '/hedefler' { Send-Sayfa $r 'hedefler.html'; return }
             '/panel'    { Send-Sayfa $r 'panel.html';    return }
             '/tema.css' { Send-Sayfa $r 'tema.css' 'text/css; charset=utf-8'; return }
+            '/dil.js'   { Send-Sayfa $r 'dil.js' 'text/javascript; charset=utf-8'; return }
             '/logo.svg' { Send-Sayfa $r 'logo.svg' 'image/svg+xml'; return }
             '/tanima.png' {
                 # Son okunan bolgenin onizlemesi (sadece bellekte tutulur, diske yazilmaz)

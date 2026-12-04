@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<title>DS2 Ölüm Sayacı</title>
+<title>Emberlog · Ölüm Sayacı</title>
 <script>
   // Dosyaya çift tıklayarak açılırsa da sayaca bağlansın
   const ADRES = location.protocol === 'file:' ? 'http://localhost:8787' : '';
@@ -17,6 +17,8 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { background: transparent; overflow: hidden; }
+  /* Panelin koyu şemasıyla aynı: önizleme iframe'inde beyaz zemin çıkmasın */
+  html { color-scheme: dark; }
 
   .kutu {
     display: inline-flex;
@@ -134,7 +136,7 @@
     <span id="sayi" class="sayi">0</span>
     <span class="cizgi sag"></span>
   </div>
-  <div class="uyari">Sayaç bağlı değil</div>
+  <div id="uyari" class="uyari">Sayaç bağlı değil</div>
 </div>
 <script>
   // Adres sonuna ?yazi=DEATHS, ?mod=boss|oturum|toplam veya ?boss=1|0 eklenebilir
@@ -152,7 +154,11 @@
       const v = await (await fetch(ADRES + '/', { cache: 'no-store' })).json();
       el('kutu').classList.remove('bagli-degil');
       if (!sabitTema && v.tema) document.documentElement.dataset.tema = v.tema;
-      if (!sabitYazi && v.widgetBaslik) el('baslik').textContent = v.widgetBaslik;
+      const en = v.dil === 'en';
+      document.documentElement.lang = en ? 'en' : 'tr';
+      el('uyari').textContent = en ? 'Counter not connected' : 'Sayaç bağlı değil';
+      // Varsayılan başlık İngilizcede DEATHS olur (özel başlık aynen kalır)
+      if (!sabitYazi && v.widgetBaslik) el('baslik').textContent = (en && v.widgetBaslik === 'ÖLÜM') ? 'DEATHS' : v.widgetBaslik;
       const bossGoster = sabitBoss !== null ? sabitBoss : !!v.widgetBossGoster;
       const aktif = (v.hedefler || []).find(h => h.durum === 'aktif');
       const bossEl = el('aktifBoss');
