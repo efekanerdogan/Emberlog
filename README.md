@@ -32,7 +32,7 @@ Emberlog, yayın yapan oyuncular için Windows'ta çalışan küçük bir araçt
 |---|---|
 | ![Ölüm sayacı widget'ı](docs/screenshots/widget.png) | ![Boss hedef listesi](docs/screenshots/hedefler.png) |
 
-### ✨ Özellikler
+### 🎯 Özellikler
 
 | Alan | Ayrıntı |
 |---|---|
@@ -152,7 +152,7 @@ Emberlog is a small Windows tool for streamers:
 |---|---|
 | ![Death counter widget](docs/screenshots/widget.png) | ![Boss checklist](docs/screenshots/hedefler.png) |
 
-### ✨ Features
+### 🎯 Features
 
 | Area | Details |
 |---|---|
