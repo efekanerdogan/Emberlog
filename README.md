@@ -43,7 +43,7 @@ Soulslike oyunları yayında oynarken kaç kere öldüğümü elle saymaktan sı
 
 > Ekran görüntülerindeki bosslar ve sayılar örnek veri.
 
-### ✨ Özellikler
+### 🎯 Özellikler
 
 | Alan | Ayrıntı |
 |---|---|
@@ -182,7 +182,7 @@ I got tired of counting my deaths by hand while streaming Soulslike games, so I 
 
 > The bosses and numbers in the screenshots are sample data.
 
-### ✨ Features
+### 🎯 Features
 
 | Area | Details |
 |---|---|
