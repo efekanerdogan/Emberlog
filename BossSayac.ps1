@@ -119,6 +119,9 @@ namespace Emberlog {
         long taban;
 
         public string Durum = "Oyun bekleniyor";
+        // Teshis: panelde "Sayac neden calismiyor?" kartinda gosterilir
+        public string Surum = "", Mimari = "", Adim = "", ExeAdi = "";
+        public long HamDeger = -1;
         public bool Bagli { get { return tutamak != IntPtr.Zero; } }
         public string OyunAdi { get { return oyun == null ? null : oyun.Ad; } }
         public string OyunId { get { return oyun == null ? null : oyun.Id; } }
@@ -135,6 +138,7 @@ namespace Emberlog {
         public void Kapat() {
             if (tutamak != IntPtr.Zero) CloseHandle(tutamak);
             tutamak = IntPtr.Zero; surec = null; oyun = null;
+            Surum = ""; Mimari = ""; ExeAdi = ""; HamDeger = -1;
         }
 
         bool Baglan() {
@@ -142,24 +146,35 @@ namespace Emberlog {
                 Process[] bulunan = Process.GetProcessesByName(o.Islem);
                 if (bulunan.Length == 0) continue;
                 // Elden Ring: Easy Anti-Cheat acikken bellege dokunma (ban riski)
+                ExeAdi = o.Islem + ".exe";
                 if (o.Islem == "eldenring" && EacAcik()) {
                     Durum = "Elden Ring EAC açıkken okunmaz (ban riski) · oyunu EAC kapalı başlat";
+                    Adim = "Easy Anti-Cheat çalışıyor: bellek bilerek okunmuyor";
                     return false;
                 }
                 Process p = bulunan[0];
                 IntPtr h = OpenProcess(SORGU_VE_OKUMA, false, p.Id);
-                if (h == IntPtr.Zero) { Durum = o.Ad + " bulundu ama okunamadı · sayacı yönetici olarak açmayı dene"; return false; }
+                if (h == IntPtr.Zero) {
+                    Durum = o.Ad + " bulundu ama okunamadı · sayacı yönetici olarak açmayı dene";
+                    Adim = "Windows oyuna erişim izni vermedi (hata " + Marshal.GetLastWin32Error() + ")";
+                    return false;
+                }
                 bool wow64;
-                if (!IsWow64Process(h, out wow64)) { CloseHandle(h); Durum = o.Ad + " okunamadı"; return false; }
+                if (!IsWow64Process(h, out wow64)) { CloseHandle(h); Durum = o.Ad + " okunamadı"; Adim = "Oyunun 32/64 bit bilgisi alınamadı"; return false; }
+                Mimari = wow64 ? "32 bit" : "64 bit";
                 long[] ofset = wow64 ? o.Ofset32 : o.Ofset64;
-                if (ofset == null) { CloseHandle(h); Durum = o.Ad + ": bu sürüm desteklenmiyor"; return false; }
+                if (ofset == null) { CloseHandle(h); Durum = o.Ad + ": bu sürüm desteklenmiyor"; Adim = Mimari + " sürüm için adres yok"; return false; }
                 try { taban = p.MainModule.BaseAddress.ToInt64(); }
-                catch { CloseHandle(h); Durum = o.Ad + " henüz açılıyor…"; return false; }
+                catch { CloseHandle(h); Durum = o.Ad + " henüz açılıyor…"; Adim = "Oyun henüz yükleniyor"; return false; }
+                try { Surum = p.MainModule.FileVersionInfo.FileVersion ?? ""; } catch { Surum = ""; }
                 surec = p; tutamak = h; oyun = o; x64 = !wow64;
                 Durum = o.Ad + " bağlandı";
+                Adim = "Bağlandı, ölüm sayısı okunuyor";
                 return true;
             }
             Durum = "Oyun bekleniyor";
+            Adim = "Desteklenen bir oyun çalışmıyor";
+            ExeAdi = "";
             return false;
         }
 
@@ -176,20 +191,25 @@ namespace Emberlog {
             long adres = taban;
             byte[] tampon = new byte[8];
             IntPtr okunan;
-            foreach (long o in ofset) {
-                if (adres == 0) return null;
-                adres += o;
-                if (!ReadProcessMemory(tutamak, new IntPtr(adres), tampon, x64 ? 8 : 4, out okunan)) return null;
+            for (int i = 0; i < ofset.Length; i++) {
+                if (adres == 0) { Adim = "Adres zincirinin " + (i + 1) + ". adımı boş: karakter yüklenmemiş ya da oyun sürümü uyuşmuyor"; HamDeger = -1; return null; }
+                adres += ofset[i];
+                if (!ReadProcessMemory(tutamak, new IntPtr(adres), tampon, x64 ? 8 : 4, out okunan)) {
+                    Adim = "Adres zincirinin " + (i + 1) + ". adımı okunamadı: oyun sürümü uyuşmuyor olabilir"; HamDeger = -1; return null;
+                }
                 adres = x64 ? BitConverter.ToInt64(tampon, 0) : BitConverter.ToInt32(tampon, 0);
             }
             int deger = (int)adres;
-            if (deger < 0 || deger > 9999999) return null; // anlamsiz deger: yok say
+            HamDeger = deger;
+            if (deger < 0 || deger > 9999999) { Adim = "Okunan değer anlamsız (" + deger + "): oyun sürümü uyuşmuyor olabilir"; return null; } // anlamsiz deger: yok say
+            Adim = "Okunuyor";
             return deger;
         }
     }
 }
 '@
 $okuyucu   = New-Object Emberlog.OlumOkuyucu
+$yoneticiMi = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 $kaynakAdi = $null   # 'bellek' ya da 'DSDeaths.txt'
 
 # ---- Otomatik boss tanima (ekrandan) ---------------------------
@@ -986,6 +1006,8 @@ function Get-EkranListesiTaze {
 }
 
 function Get-Toplam {
+    # 0) Elle sayim: bellek okunmaz, toplam +1/-1 ile degisir
+    if ($s.elleMod) { $script:kaynakAdi = 'elle'; return [int]$s.elleToplam }
     # 1) Yerlesik okuyucu: dogrudan oyunun belleginden
     $v = $okuyucu.Oku()
     if ($null -ne $v) { $script:kaynakAdi = 'bellek'; return [int]$v }
@@ -999,6 +1021,7 @@ function Get-Toplam {
             }
         } catch { }
     }
+    if ($script:kaynakAdi -eq 'elle') { $script:kaynakAdi = $null }   # elle sayim kapatildi, bellek henuz okunmuyor
     return $null
 }
 
@@ -1071,6 +1094,8 @@ $s = [ordered]@{
     tanimaTestOyun   = 'er'
     tanimaKaynak     = 'oto'    # 'oto' (oyun/ondeki pencere) | 'ekran:N' (monitorun tamami) | 'pencere:islem' (secilen program)
     tamEkranYakala   = $false   # deneysel: DXGI ile tam ekran oyunlari da yakala
+    elleMod          = $false   # elle sayim: oyunun belleginden okumaz, olumler +1/-1 ile sayilir
+    elleToplam       = 0        # elle sayimdaki toplam olum
     tuslar           = (Get-VarsayilanTuslar)
     hedefler         = New-Object System.Collections.ArrayList
 }
@@ -1099,6 +1124,8 @@ if (-not $Sifirla -and (Test-Path $durumDosyasi)) {
         if ($null -ne $j.tanimaTestOyun -and $gecerliOyun -contains [string]$j.tanimaTestOyun) { $s.tanimaTestOyun = [string]$j.tanimaTestOyun }
         if ($null -ne $j.tanimaKaynak)     { $s.tanimaKaynak     = [string]$j.tanimaKaynak }
         if ($null -ne $j.tamEkranYakala)   { $s.tamEkranYakala   = [bool]$j.tamEkranYakala }
+        if ($null -ne $j.elleMod)          { $s.elleMod          = [bool]$j.elleMod }
+        if ($null -ne $j.elleToplam)       { $s.elleToplam       = [Math]::Max(0, [int]$j.elleToplam) }
         if ($null -ne $j.tuslar) {
             foreach ($e in $EYLEMLER) {
                 $t = $j.tuslar.$e
@@ -1271,6 +1298,19 @@ function Get-SonrakiSecim([string[]]$liste, [string]$mevcut) {
 
 function Invoke-Duzelt([int]$fark) {
     if ($null -eq $script:toplam) { return }
+    if ($s.elleMod) {
+        # Elle sayimda toplam dogrudan degisir; boss ve yayin sayilari ondan hesaplanir
+        $yeniT = [int]$s.elleToplam + $fark
+        # Ekranda gosterilen sayi 0'in altina inmesin (boss modunda -1, yayin toplamini yemesin)
+        $gosterilen = switch ($s.sayacMod) { 'boss' { $script:boss } 'oturum' { $script:oturum } default { [int]$s.elleToplam } }
+        if ($yeniT -lt 0 -or ($gosterilen + $fark) -lt 0) { return }
+        $s.elleToplam = $yeniT; $script:toplam = $yeniT; $script:onceki = $yeniT
+        if ($s.bossBaslangic -gt $yeniT)   { $s.bossBaslangic = $yeniT }     # sayilar eksiye dusmesin
+        if ($s.oturumBaslangic -gt $yeniT) { $s.oturumBaslangic = $yeniT }
+        Save-Durum; Update-Sayilar; Write-Dosyalar
+        if ($fark -gt 0) { Show-Durum 'ELLE +1' } else { Show-Durum 'ELLE -1' }
+        return
+    }
     if (($script:boss + $fark) -lt 0) {
         if ($s.sayacMod -eq 'oturum' -and ($script:oturum + $fark) -ge 0) {
             $s.oturumBaslangic -= $fark
@@ -1419,6 +1459,12 @@ function Invoke-Api($b) {
             if ($null -ne $b.tanimaTest)       { $s.tanimaTest       = [bool]$b.tanimaTest }
             if ($null -ne $b.tanimaTestOyun -and $gecerliOyun -contains [string]$b.tanimaTestOyun) { $s.tanimaTestOyun = [string]$b.tanimaTestOyun }
             if ($null -ne $b.tanimaKaynak -and [string]$b.tanimaKaynak -match '^(oto|ekran:\d+|pencere:[\w .\-]+)$') { $s.tanimaKaynak = [string]$b.tanimaKaynak }
+            if ($null -ne $b.elleMod -and [bool]$b.elleMod -ne [bool]$s.elleMod) {
+                # Kaynak degisince ilk deger olum sayilmasin, sadece esitlensin
+                $s.elleMod = [bool]$b.elleMod
+                $script:boslukVar = $true
+                Show-Durum $(if ($s.elleMod) { 'ELLE SAYIM' } else { 'OTOMATIK SAYIM' })
+            }
             if ($null -ne $b.tamEkranYakala)   { $s.tamEkranYakala   = [bool]$b.tamEkranYakala; if (-not $s.tamEkranYakala) { [Emberlog.TamEkran]::Kapat() } }
             if ($null -ne $b.listeLimit) {
                 $lim = [int]$b.listeLimit
@@ -1446,6 +1492,17 @@ function Get-DurumJson {
         oyunAdi          = $okuyucu.OyunAdi
         kaynak           = $script:kaynakAdi
         okuyucuDurum     = $okuyucu.Durum
+        elleMod          = [bool]$s.elleMod
+        teshis           = [ordered]@{
+            oyun     = $okuyucu.OyunAdi
+            exe      = $okuyucu.ExeAdi
+            surum    = $okuyucu.Surum
+            mimari   = $okuyucu.Mimari
+            adim     = $okuyucu.Adim
+            ham      = $okuyucu.HamDeger
+            yonetici = $yoneticiMi
+            dsdeaths = [bool](Get-Process -Name 'DSDeaths' -ErrorAction SilentlyContinue)
+        }
         otoTani          = [bool]$s.otoTani
         otoKesildi       = [bool]$s.otoKesildi
         tanimaTest       = [bool]$s.tanimaTest
@@ -1564,7 +1621,7 @@ try {
         if (($simdiZaman - $sonSureTik).TotalSeconds -ge 1) {
             $gecenSn = [int][Math]::Floor(($simdiZaman - $sonSureTik).TotalSeconds)
             $sonSureTik = $sonSureTik.AddSeconds($gecenSn)
-            if ($null -ne $script:toplam) {
+            if ($null -ne $script:toplam -and (-not $s.elleMod -or $script:oyunAcik)) {
                 $s.bossSureSn = [int]$s.bossSureSn + $gecenSn
                 if (($s.bossSureSn % 15) -eq 0) { Save-Durum }
             }
@@ -1582,7 +1639,7 @@ try {
                 # Oyun kapandi: tekrar acilinca ilk deger olum sayilmasin, esitlensin
                 $script:boslukVar = $true
             }
-            if ($yeni -eq 0 -and $kaynakAdi -ne 'bellek' -and -not $script:oyunHazir) {
+            if ($yeni -eq 0 -and $kaynakAdi -notin @('bellek', 'elle') -and -not $script:oyunHazir) {
                 if ($null -ne $onceki -and $onceki -ne 0) { $script:boslukVar = $true }
                 $yeni = $null
             }

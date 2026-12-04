@@ -826,36 +826,153 @@
   }
   .tanima-detay { margin: 0; padding: 16px 18px; background: rgba(0,0,0,0.25); }
 
+  /* ---------- Sayım kaynağı & teşhis ---------- */
+  .teshis { border-top: 1px solid var(--cizgi); }
+  .teshis summary {
+    display: flex; align-items: center; gap: 10px; padding: 13px 22px; cursor: pointer; list-style: none;
+    font-size: 13px; transition: background .18s;
+  }
+  .teshis summary::-webkit-details-marker { display: none; }
+  .teshis summary:hover { background: rgba(255,255,255,0.02); }
+  .teshis-nokta { width: 8px; height: 8px; border-radius: 50%; background: var(--soluk); flex: none; }
+  .teshis-nokta.iyi { background: var(--yesil); box-shadow: 0 0 8px var(--yesil); }
+  .teshis-nokta.uyari { background: #f0b84e; box-shadow: 0 0 8px #f0b84e; }
+  .teshis-nokta.elle { background: var(--altin); box-shadow: 0 0 8px var(--altin); }
+  .teshis-baslik { font-weight: 600; }
+  .teshis-ozet { margin-left: auto; color: var(--soluk); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 55%; }
+  .teshis-ok { width: 7px; height: 7px; border-right: 1.5px solid var(--soluk); border-bottom: 1.5px solid var(--soluk); transform: rotate(45deg) translateY(-2px); transition: transform .2s; flex: none; }
+  .teshis[open] .teshis-ok { transform: rotate(225deg) translateY(-1px); }
+  .teshis-govde { padding: 4px 22px 18px; display: flex; flex-direction: column; gap: 14px; animation: belir .2s ease; }
+  .teshis-mod {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 13px 16px; border-radius: 12px; background: rgba(0,0,0,0.25); border: 1px solid var(--cizgi);
+  }
+  .teshis-izgara { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .teshis-satir {
+    display: flex; flex-direction: column; gap: 3px; padding: 9px 12px; border-radius: 10px;
+    background: rgba(255,255,255,0.025); border: 1px solid var(--cizgi); min-width: 0;
+  }
+  .teshis-satir:first-child { grid-column: 1 / -1; }
+  .teshis-satir span { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--soluk); }
+  .teshis-satir strong { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+  .teshis-oneri {
+    padding: 11px 14px; border-radius: 12px; font-size: 12.5px; line-height: 1.5;
+    color: #f6d28a; background: rgba(240,184,78,0.1); border: 1px solid rgba(240,184,78,0.3);
+  }
+  .teshis-alt { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  @media (max-width: 560px) { .teshis-izgara { grid-template-columns: 1fr; } .teshis-ozet { display: none; } }
+
   /* ---------- Kısayollar ---------- */
-  .tuslar { display: flex; flex-direction: column; gap: 6px; }
-  .tus-grup {
-    font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--altin); opacity: .8; margin: 16px 4px 4px;
-  }
-  .tus-grup:first-child { margin-top: 0; }
-  .tus {
-    display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 10px;
-    padding: 11px 12px 11px 16px;
-    background: var(--kart); border: 1px solid var(--cizgi); border-radius: 12px;
-    transition: border-color .18s, background .18s;
-  }
-  .tus:hover { border-color: var(--cizgi-guclu); }
-  .tus.dinliyor { border-color: var(--altin); box-shadow: 0 0 0 1px var(--altin) inset; background: rgba(220, 183, 107, 0.06); }
-  .tus-ad { font-weight: 600; }
-  .tus-ad small { display: block; color: var(--soluk); font-weight: 400; font-size: 12px; margin-top: 2px; }
-  kbd {
-    font: 600 12.5px/1 'JetBrains Mono', Consolas, monospace; padding: 8px 12px; border-radius: 8px; min-width: 76px; text-align: center;
-    background: linear-gradient(180deg, #1c1d22, #121317);
-    border: 1px solid var(--cizgi-guclu); border-bottom-width: 3px; color: var(--altin-acik);
-    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
-  }
-  kbd.kapali { color: var(--soluk); border-color: var(--cizgi); font-weight: 400; background: transparent; box-shadow: none; }
-  .tus.dinliyor kbd { color: var(--yazi); border-color: var(--altin); animation: yanson 1s ease-in-out infinite; }
   @keyframes yanson { 50% { opacity: .45; } }
-  .tus-alt { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
-  .tus-alt button { font-size: 12.5px; color: var(--soluk); }
-  .tus-mesaj { font-size: 13px; color: var(--soluk); }
-  .tus-mesaj.uyari { color: #f0b84e; }
+
+  /* Üst bilgi kartı */
+  .tus-hero {
+    position: relative; display: flex; align-items: center; gap: 14px;
+    padding: 20px 22px; margin-bottom: 14px; border-radius: 20px;
+    background:
+      radial-gradient(120% 90% at 0% 0%, rgba(220,183,107,0.09), transparent 55%),
+      linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.008));
+    border: 1px solid var(--cizgi); box-shadow: var(--golge);
+  }
+  .tus-hero::before {
+    content: ''; position: absolute; top: 0; left: 22px; right: 22px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--altin-cizgi), transparent);
+  }
+  .tus-hero h2 { margin: 0 0 3px; font: 600 15px/1.2 var(--serif); letter-spacing: 0.1em; text-transform: uppercase; color: var(--yazi); }
+  .tus-hero p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--soluk); }
+  .tus-hero p strong { color: var(--altin-acik); font-weight: 600; }
+  .tus-hero .gor-baslik-metin { flex: 1; min-width: 0; }
+  .tus-ozet {
+    flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 9px 16px; border-radius: 14px; background: rgba(0,0,0,0.3); border: 1px solid var(--cizgi);
+  }
+  .tus-ozet-sayi { font: 700 22px/1 var(--serif); color: var(--altin-acik); font-variant-numeric: tabular-nums; }
+  .tus-ozet-yazi { font-size: 10.5px; color: var(--soluk); white-space: nowrap; }
+
+  /* Durum mesajı */
+  .tus-mesaj:empty { display: none; }
+  .tus-mesaj {
+    display: flex; align-items: center; gap: 9px; margin-bottom: 14px; padding: 10px 14px; border-radius: 12px;
+    font-size: 13px; color: var(--yazi); background: var(--altin-soft); border: 1px solid var(--altin-cizgi);
+    animation: belir .25s ease;
+  }
+  .tus-mesaj::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--altin); box-shadow: 0 0 8px var(--altin); }
+  .tus-mesaj.uyari { color: #f6d28a; background: rgba(240,184,78,0.1); border-color: rgba(240,184,78,0.35); }
+
+  /* Grup kartları */
+  .tuslar { display: flex; flex-direction: column; gap: 14px; }
+  .tus-kart {
+    border-radius: 18px; overflow: hidden;
+    background: linear-gradient(180deg, rgba(255,255,255,0.022), rgba(255,255,255,0.006));
+    border: 1px solid var(--cizgi); box-shadow: var(--golge);
+  }
+  .tus-grup {
+    display: flex; align-items: center; gap: 10px; padding: 12px 18px;
+    border-bottom: 1px solid var(--cizgi); background: rgba(0,0,0,0.18);
+  }
+  .tus-grup-ad { font: 600 12px/1.2 var(--serif); letter-spacing: 0.14em; text-transform: uppercase; color: var(--altin); }
+  .tus-grup-sayi { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--soluk); font-variant-numeric: tabular-nums; }
+
+  .tus {
+    display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto auto; align-items: center; gap: 14px;
+    padding: 13px 14px 13px 18px; border-top: 1px solid var(--cizgi);
+    transition: background .18s, box-shadow .18s;
+  }
+  .tus-grup + .tus { border-top: none; }
+  .tus:hover { background: rgba(255,255,255,0.018); }
+  .tus-ikon {
+    display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+    color: var(--altin); background: rgba(255,255,255,0.035); border: 1px solid var(--cizgi);
+    transition: color .18s, border-color .18s;
+  }
+  .tus:hover .tus-ikon { color: var(--altin-acik); border-color: var(--altin-cizgi); }
+  .tus.atanmamis .tus-ikon { color: var(--soluk); }
+  .tus-ad { font-weight: 600; min-width: 0; }
+  .tus-ad small { display: block; color: var(--soluk); font-weight: 400; font-size: 12px; line-height: 1.45; margin-top: 2px; }
+
+  /* Tuş kapakları: her tuş ayrı kapak, aralarında + */
+  .tus-kapaklar { display: flex; align-items: center; gap: 5px; justify-content: flex-end; min-width: 92px; }
+  .tus-arti { color: var(--soluk); font-size: 12px; font-weight: 600; }
+  kbd {
+    display: inline-grid; place-items: center; min-width: 34px; height: 32px; padding: 0 10px;
+    font: 700 12.5px/1 'JetBrains Mono', Consolas, monospace; color: var(--altin-acik);
+    border-radius: 8px; border: 1px solid rgba(220,183,107,0.28); border-bottom-width: 3px; border-bottom-color: rgba(120,92,40,0.9);
+    background: linear-gradient(180deg, #24221d 0%, #16150f 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 10px -4px rgba(0,0,0,0.8), 0 0 14px -6px rgba(220,183,107,0.5);
+  }
+  kbd.kapali {
+    min-width: 76px; color: var(--soluk); font: 500 12px/1 var(--ui);
+    background: transparent; border: 1px dashed var(--cizgi-guclu); box-shadow: none;
+  }
+  kbd.bekliyor {
+    min-width: 110px; color: var(--yazi); font: 600 12px/1 var(--ui);
+    border-color: var(--altin); background: rgba(220,183,107,0.12); animation: yanson 1s ease-in-out infinite;
+  }
+  .tus.dinliyor {
+    background: linear-gradient(90deg, rgba(220,183,107,0.1), rgba(220,183,107,0.02));
+    box-shadow: inset 3px 0 0 var(--altin);
+  }
+  .tus.dinliyor .tus-ikon { color: #1d1406; background: var(--altin-grad); border-color: transparent; }
+
+  .tus-degistir { min-width: 86px; }
+  .tus.dinliyor .tus-degistir { color: var(--altin-acik); border-color: var(--altin-cizgi); }
+  .tus-kapat {
+    display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 9px;
+    color: var(--soluk); background: transparent; border: 1px solid transparent;
+  }
+  .tus-kapat:hover:not(:disabled) { color: var(--kirmizi); background: var(--kirmizi-soft); border-color: rgba(240,100,90,0.3); }
+  .tus-kapat:disabled { opacity: .25; cursor: default; }
+
+  .tus-alt { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+  .tus-sifirla { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--soluk); }
+  .tus-sifirla:hover { color: var(--altin-acik); border-color: var(--altin-cizgi); }
+
+  @media (max-width: 640px) {
+    .tus-hero { flex-wrap: wrap; }
+    .tus-ozet { flex-direction: row; gap: 8px; }
+    .tus { grid-template-columns: 34px minmax(0, 1fr) auto; row-gap: 10px; }
+    .tus-kapaklar { grid-column: 2; justify-content: flex-start; }
+  }
 
   /* ---------- OBS linkleri ---------- */
   .linkler { display: flex; flex-direction: column; gap: 8px; }
@@ -1170,7 +1287,7 @@
   }
   .onay-butonlar .onay-evet:hover { filter: brightness(1.08); }
   .onay-ipucu { margin-top: 10px; font-size: 11px; color: #5f6169; }
-  .onay-ipucu kbd { font-size: 10px; padding: 2px 5px; min-width: 0; border-bottom-width: 1px; box-shadow: none; color: var(--soluk); }
+  .onay-ipucu kbd { display: inline-block; height: auto; font-size: 10px; padding: 2px 5px; min-width: 0; border-bottom-width: 1px; box-shadow: none; color: var(--soluk); }
 
   @media (max-width: 820px) {
     .oyun-secim { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1191,8 +1308,6 @@
     .ikincil { opacity: 1; }
     .liste-ipucu { display: none; }
     .link { grid-template-columns: 1fr; gap: 8px; }
-    .tus { grid-template-columns: 1fr auto; }
-    .tus kbd { justify-self: start; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -1314,6 +1429,39 @@
         </button>
       </div>
     </div>
+    <details id="teshisKart" class="teshis">
+      <summary>
+        <span class="teshis-nokta" id="teshisNokta"></span>
+        <span class="teshis-baslik">Sayım kaynağı &amp; teşhis</span>
+        <span class="teshis-ozet" id="teshisOzet">–</span>
+        <span class="teshis-ok" aria-hidden="true"></span>
+      </summary>
+      <div class="teshis-govde">
+        <div class="teshis-mod">
+          <div class="ayar-bilgi">
+            Elle sayım
+            <small>Oyunun belleğini okumaz. Ölümleri +1 / −1 butonları ya da kısayollarla sen sayarsın. Oyun okunamadığında (yeni yama, EAC açık) liste ve widget yine çalışır.</small>
+          </div>
+          <label class="anahtar" title="Elle sayım">
+            <input id="elleMod" type="checkbox">
+            <span class="anahtar-ray"></span>
+          </label>
+        </div>
+        <div class="teshis-izgara">
+          <div class="teshis-satir"><span>Durum</span><strong id="tsAdim">–</strong></div>
+          <div class="teshis-satir"><span>Oyun</span><strong id="tsOyun">–</strong></div>
+          <div class="teshis-satir"><span>Oyun sürümü</span><strong id="tsSurum">–</strong></div>
+          <div class="teshis-satir"><span>Okunan değer</span><strong id="tsHam">–</strong></div>
+          <div class="teshis-satir"><span>Sayım kaynağı</span><strong id="tsKaynak">–</strong></div>
+          <div class="teshis-satir"><span>Yönetici izni</span><strong id="tsYonetici">–</strong></div>
+        </div>
+        <div id="teshisOneri" class="teshis-oneri" hidden></div>
+        <div class="teshis-alt">
+          <span class="ipucu">Sorun bildirirken bu bilgileri gönder</span>
+          <button id="teshisKopyala" type="button" class="kucuk">Teşhisi kopyala</button>
+        </div>
+      </div>
+    </details>
   </section>
 
   <nav class="sekmeler" role="tablist" aria-label="Panel bölümleri">
@@ -1559,14 +1707,27 @@
   </section>
 
   <section id="sekme-kisayollar" class="panel-sekme">
-    <div class="bolum-ust">
-      <h2>Kısayol tuşları</h2>
-      <span class="ipucu">Oyun içindeyken de çalışır</span>
+    <div class="tus-hero">
+      <span class="gor-ikon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 15h6"/></svg>
+      </span>
+      <div class="gor-baslik-metin">
+        <h2>Kısayol tuşları</h2>
+        <p>Oyun içindeyken de çalışır. <strong>Değiştir</strong>'e bas, ardından yeni tuşa bas. Ctrl, Shift ya da Alt ile birlikte de olur.</p>
+      </div>
+      <div class="tus-ozet">
+        <span id="tusOzetSayi" class="tus-ozet-sayi">0/0</span>
+        <span class="tus-ozet-yazi">eylem tuşa atanmış</span>
+      </div>
     </div>
+    <div id="tusMesaj" class="tus-mesaj" role="status"></div>
     <div id="tuslar" class="tuslar"></div>
     <div class="tus-alt">
-      <span id="tusMesaj" class="tus-mesaj" role="status"></span>
-      <button id="tusVarsayilan" type="button">Varsayılana dön</button>
+      <span class="ipucu">Varsayılan: F9 boss kesildi · F8 +1 · F7 −1 · F10 panel</span>
+      <button id="tusVarsayilan" type="button" class="tus-sifirla">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        Varsayılana dön
+      </button>
     </div>
   </section>
 
@@ -1801,8 +1962,8 @@
     sira.forEach((k, i) => {
       const b = temaBolumleri[k];
       b.classList.toggle('kendi', i === 0);
-      b.classList.toggle('kompakt', i !== 0);   // diğer oyunların temaları yalnızca adıyla görünür, yine de seçilebilir
-      b.querySelector('.tema-bolum-not').textContent = i === 0 ? 'Bu oyuna özel' : (k === 'klasik' ? 'Her oyuna uyar' : 'Bu oyunda da kullanabilirsin');
+      b.hidden = i !== 0;   // yalnızca düzenlenen oyunun kendi temaları gösterilir
+      b.querySelector('.tema-bolum-not').textContent = 'Bu oyuna özel';
       kutu.append(b);
     });
   }
@@ -1821,6 +1982,18 @@
     { id: 'temadegistir', grup: 'Görünüm & Panel', ad: 'Temayı değiştir',       aciklama: 'Şu an oynanan oyunun temasını sıradakine geçirir (her oyunun teması ayrı)' },
     { id: 'panel',        grup: 'Görünüm & Panel', ad: 'Paneli aç',             aciklama: 'Bu sayfayı tarayıcıda açar' },
   ];
+  const TUS_IKON = {
+    yeniboss:     '<path d="M20 6L9 17l-5-5"/>',
+    basarisiz:    '<path d="M6 6l12 12M18 6L6 18"/>',
+    arti:         '<path d="M12 5v14M5 12h14"/>',
+    eksi:         '<path d="M5 12h14"/>',
+    bosssifirla:  '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+    sonrakiboss:  '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    oncekiboss:   '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    moddegistir:  '<path d="M4 7h13l-3-3M20 17H7l3 3"/>',
+    temadegistir: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.9-1-1.5-1-2.4 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/>',
+    panel:        '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/>',
+  };
   const MOD_TUSLARI = ['Control', 'Shift', 'Alt', 'Meta', 'AltGraph'];
   let dinlenen = null;
   let sonTuslar = null;
@@ -1883,18 +2056,31 @@
     if (!sonTuslar) return;
     const kutu = el('tuslar');
     kutu.innerHTML = '';
-    let sonGrup = '';
+    const kartlar = {};
+    let atanan = 0;
     EYLEMLER.forEach(e => {
-      if (e.grup && e.grup !== sonGrup) {
-        sonGrup = e.grup;
+      let kart = kartlar[e.grup];
+      if (!kart) {
+        kart = kartlar[e.grup] = document.createElement('div');
+        kart.className = 'tus-kart';
         const g = document.createElement('div');
         g.className = 'tus-grup';
-        g.textContent = e.grup;
-        kutu.append(g);
+        g.innerHTML = '<span class="tus-grup-ad"></span><span class="tus-grup-sayi"></span>';
+        g.firstChild.textContent = e.grup;
+        kart.append(g);
+        kutu.append(kart);
       }
-      const ad = tusAdi(sonTuslar[e.id]);
+      const t = sonTuslar[e.id];
+      const ad = tusAdi(t);
+      if (ad) atanan++;
+      const dinliyor = dinlenen === e.id;
       const satir = document.createElement('div');
-      satir.className = 'tus' + (dinlenen === e.id ? ' dinliyor' : '');
+      satir.className = 'tus' + (dinliyor ? ' dinliyor' : '') + (ad ? '' : ' atanmamis');
+
+      const ikon = document.createElement('span');
+      ikon.className = 'tus-ikon';
+      ikon.setAttribute('aria-hidden', 'true');
+      ikon.innerHTML = `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${TUS_IKON[e.id] || TUS_IKON.panel}</svg>`;
 
       const baslik = document.createElement('span');
       baslik.className = 'tus-ad';
@@ -1903,24 +2089,43 @@
       kucuk.textContent = e.aciklama;
       baslik.append(kucuk);
 
-      const kbd = document.createElement('kbd');
-      if (dinlenen === e.id) kbd.textContent = 'Tuşa bas…';
-      else if (ad) kbd.textContent = ad;
-      else { kbd.textContent = 'Kapalı'; kbd.className = 'kapali'; }
+      // Her tuş ayrı bir kapak: Ctrl + Shift + F9
+      const kapaklar = document.createElement('span');
+      kapaklar.className = 'tus-kapaklar';
+      const kapak = (metin, sinif) => { const k = document.createElement('kbd'); k.textContent = metin; if (sinif) k.className = sinif; return k; };
+      if (dinliyor) kapaklar.append(kapak('Tuşa bas…', 'bekliyor'));
+      else if (ad) {
+        [t.ctrl && 'Ctrl', t.shift && 'Shift', t.alt && 'Alt', t.ad].filter(Boolean).forEach((p, i) => {
+          if (i) { const a = document.createElement('span'); a.className = 'tus-arti'; a.textContent = '+'; kapaklar.append(a); }
+          kapaklar.append(kapak(p));
+        });
+      } else kapaklar.append(kapak('Atanmadı', 'kapali'));
 
       const degistir = document.createElement('button');
       degistir.type = 'button';
-      degistir.className = 'kucuk';
-      degistir.textContent = dinlenen === e.id ? 'İptal' : 'Değiştir';
+      degistir.className = 'kucuk tus-degistir';
+      degistir.textContent = dinliyor ? 'İptal' : (ad ? 'Değiştir' : 'Tuş ata');
       degistir.addEventListener('click', () =>
-        dinlenen === e.id ? dinlemeyiBitir('İptal edildi.') : dinle(e.id));
+        dinliyor ? dinlemeyiBitir('İptal edildi.') : dinle(e.id));
 
-      const kapat = buton('✕', e.ad + ' kısayolunu kapat', () => api({ islem: 'tuskapat', eylem: e.id }));
+      const kapat = document.createElement('button');
+      kapat.type = 'button';
+      kapat.className = 'tus-kapat';
+      kapat.title = e.ad + ' kısayolunu kapat';
+      kapat.setAttribute('aria-label', kapat.title);
+      kapat.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
       kapat.disabled = !ad;
+      kapat.addEventListener('click', () => api({ islem: 'tuskapat', eylem: e.id }));
 
-      satir.append(baslik, kbd, degistir, kapat);
-      kutu.append(satir);
+      satir.append(ikon, baslik, kapaklar, degistir, kapat);
+      kart.append(satir);
     });
+    Object.values(kartlar).forEach(k => {
+      const satirlar = k.querySelectorAll('.tus');
+      const dolu = k.querySelectorAll('.tus:not(.atanmamis)').length;
+      k.querySelector('.tus-grup-sayi').textContent = `${dolu} / ${satirlar.length} atanmış`;
+    });
+    el('tusOzetSayi').textContent = `${atanan}/${EYLEMLER.length}`;
 
     // Sayaç butonlarının ipuçlarında güncel tuşu göster
     document.querySelectorAll('[data-api]').forEach(b => {
@@ -2191,6 +2396,53 @@
     el('durumHap').title = var_ ? 'Sayaç bağlı' : 'Sayaç kapalı – Baslat.bat açık mı?';
   }
 
+  // ---- Sayım kaynağı & teşhis ----
+  const KAYNAK_ADI = { bellek: 'Oyunun belleği', 'DSDeaths.txt': 'DSDeaths.txt (yedek)', elle: 'Elle sayım' };
+  function teshisMetni(v) {
+    const t = v.teshis || {};
+    return [
+      'Emberlog teşhis',
+      'Durum: ' + (v.okuyucuDurum || '-'),
+      'Adım: ' + (t.adim || '-'),
+      'Oyun: ' + (t.oyun || '-') + (t.exe ? ` (${t.exe}, ${t.mimari || '?'})` : ''),
+      'Oyun sürümü: ' + (t.surum || '-'),
+      'Okunan değer: ' + (t.ham >= 0 ? t.ham : '-'),
+      'Sayım kaynağı: ' + (KAYNAK_ADI[v.kaynak] || '-'),
+      'Elle sayım: ' + (v.elleMod ? 'açık' : 'kapalı'),
+      'Yönetici: ' + (t.yonetici ? 'evet' : 'hayır'),
+      'DSDeaths açık: ' + (t.dsdeaths ? 'evet' : 'hayır'),
+    ].join('\n');
+  }
+  function teshisCiz(v) {
+    const t = v.teshis || {};
+    el('elleMod').checked = !!v.elleMod;
+    el('tsAdim').textContent = v.elleMod ? 'Elle sayım açık: bellek okunmuyor' : (t.adim || v.okuyucuDurum || '–');
+    el('tsOyun').textContent = t.oyun ? `${t.oyun} · ${t.exe} · ${t.mimari || '?'}` : (t.exe || 'Bulunamadı');
+    el('tsSurum').textContent = t.surum || '–';
+    el('tsHam').textContent = t.ham >= 0 ? String(t.ham) : '–';
+    el('tsKaynak').textContent = KAYNAK_ADI[v.kaynak] || 'Henüz yok';
+    el('tsYonetici').textContent = t.yonetici ? 'Var' : 'Yok';
+
+    const okunuyor = v.kaynak === 'bellek' && v.hazir && !v.elleMod;
+    const nokta = el('teshisNokta');
+    nokta.className = 'teshis-nokta ' + (v.elleMod ? 'elle' : okunuyor ? 'iyi' : (t.exe ? 'uyari' : ''));
+    el('teshisOzet').textContent = v.elleMod ? 'Elle sayım' : okunuyor ? `Bellekten okunuyor · ${t.oyun}` : (v.okuyucuDurum || 'Oyun bekleniyor');
+
+    // Soruna göre ne yapılacağını söyle
+    let oneri = '';
+    const adim = t.adim || '';
+    if (!v.elleMod && t.exe) {
+      if (/Anti-Cheat/.test(adim)) oneri = 'Oyunu EAC kapalı (çevrimdışı) başlat ya da aşağıdan "Elle sayım"ı aç.';
+      else if (/izin/.test(adim)) oneri = 'Baslat.bat\'a sağ tıkla → "Yönetici olarak çalıştır". Olmazsa "Elle sayım"ı aç.';
+      else if (/sürüm|anlamsız/.test(adim)) oneri = `Bu oyun sürümünün (${t.surum || 'bilinmiyor'}) bellek adresi sayaçtakiyle uyuşmuyor gibi. Karakterle oyuna girdiysen ve hâlâ böyleyse "Elle sayım"ı aç, bu sürüm bilgisini de bildir.`;
+    }
+    el('teshisOneri').hidden = !oneri;
+    el('teshisOneri').textContent = oneri;
+    // Okuma sorunu varsa kartı kendiliğinden göster (bir kez)
+    if (oneri && !teshisAcildi) { teshisAcildi = true; el('teshisKart').open = true; }
+  }
+  let teshisAcildi = false;
+
   function isle(v) {
     baglanti(true);
     const json = JSON.stringify(v);
@@ -2216,6 +2468,8 @@
       el('modDeger-' + m).textContent = v.hazir ? SAYAC_MOD[m].deger(v) : '–';
     });
 
+    teshisCiz(v);
+
     const hedefler = v.hedefler || [];
     const aktif = hedefler.find(h => h.durum === 'aktif');
     const aktifHap = el('aktifBossHap');
@@ -2238,8 +2492,8 @@
 
     const toplamModu = mod === 'toplam';
     document.querySelectorAll('[data-api="eksi"], [data-api="arti"]').forEach(b => {
-      b.disabled = toplamModu;
-      if (toplamModu) b.title = "Oyun toplamı oyundan okunur, elle değiştirilemez";
+      b.disabled = toplamModu && !v.elleMod;
+      if (toplamModu && !v.elleMod) b.title = "Oyun toplamı oyundan okunur, elle değiştirilemez";
     });
 
     const baslikInp = el('widgetBaslikInput');
@@ -2605,6 +2859,14 @@ Boss listesi, boss ölümleri ve oyun toplamı korunur.` })) {
   el('otoKesildi').addEventListener('change', (e) => api({ islem: 'ayar', otoKesildi: e.target.checked }));
   el('tamEkranYakala').addEventListener('change', (e) => api({ islem: 'ayar', tamEkranYakala: e.target.checked }));
   el('tanimaKaynak').addEventListener('change', (e) => api({ islem: 'ayar', tanimaKaynak: e.target.value }));
+  el('elleMod').addEventListener('change', (e) => api({ islem: 'ayar', elleMod: e.target.checked }));
+  el('teshisKopyala').addEventListener('click', async () => {
+    if (!sonVeri) return;
+    const b = el('teshisKopyala');
+    try { await navigator.clipboard.writeText(teshisMetni(sonVeri)); b.textContent = 'Kopyalandı ✓'; }
+    catch { b.textContent = 'Kopyalanamadı'; }
+    setTimeout(() => { b.textContent = 'Teşhisi kopyala'; }, 1600);
+  });
 
   // Ekran ve pencere listesi: liste değişince yeniden çiz (menü açıkken dokunma)
   let sonKaynakJson = '';
