@@ -1,0 +1,9 @@
+# Çalışma sırasında oluşan kişisel durum dosyaları / runtime state files
+sayac_durum.json
+DSDeaths.txt
+olum_boss.txt
+olum_oturum.txt
+
+# Sürüm paketleri / release builds
+dist/
+*.zip

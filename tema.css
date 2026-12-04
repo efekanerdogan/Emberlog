@@ -1,0 +1,492 @@
+/* ==============================================================
+   Temalar - ölüm sayacı ve boss listesi bu değişkenleri kullanır.
+   Panelden seçilen tema <html data-tema="..."> olarak uygulanır.
+   Yeni tema eklemek için bir blok kopyalayıp adını değiştir,
+   sonra BossSayac.ps1 içindeki $gecerliTema listesine ekle.
+   ============================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@700&family=Cormorant+SC:wght@500;700&family=IM+Fell+English+SC&family=Shippori+Mincho:wght@600;800&display=swap');
+
+/* ---- Altın (varsayılan) ---- */
+:root,
+[data-tema="altin"] {
+  --t-font: 'Cinzel', serif;
+  --t-harf: 0.32em;
+  --t-baslik: #c9b68a;
+  --t-yazi: #ffffff;
+  --t-sayi: #f2ead8;
+  --t-vurgu: #a8915f;
+  --t-tamam: #d9b86a;
+  --t-kirmizi: #ff3b2a;
+  --t-parlama: rgba(160, 20, 20, 0.55);
+  --t-sayi-parlama: rgba(255, 220, 160, 0.25);
+  --t-serit-bg: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.6) 15%, rgba(0,0,0,0.6) 85%, transparent 100%);
+  --t-cerceve: none;
+  --t-golge: none;
+  --t-radius: 0;
+  --t-sus: block;
+  --t-aktif-bg: linear-gradient(90deg, transparent, rgba(217,184,106,0.18), transparent);
+}
+
+/* ---- Kan ---- */
+[data-tema="kan"] {
+  --t-font: 'Cinzel', serif;
+  --t-harf: 0.32em;
+  --t-baslik: #e9c2bc;
+  --t-yazi: #ffffff;
+  --t-sayi: #ffffff;
+  --t-vurgu: #b3201b;
+  --t-tamam: #f0d6a0;
+  --t-kirmizi: #ff2a1a;
+  --t-parlama: rgba(255, 0, 0, 0.6);
+  --t-sayi-parlama: rgba(255, 40, 20, 0.45);
+  --t-serit-bg: linear-gradient(90deg, transparent 0%, rgba(45,0,0,0.75) 15%, rgba(45,0,0,0.75) 85%, transparent 100%);
+  --t-cerceve: none;
+  --t-golge: none;
+  --t-radius: 0;
+  --t-sus: block;
+  --t-aktif-bg: linear-gradient(90deg, transparent, rgba(200,20,20,0.28), transparent);
+}
+
+/* ---- Buz ---- */
+[data-tema="buz"] {
+  --t-font: 'Cinzel', serif;
+  --t-harf: 0.32em;
+  --t-baslik: #cfe6ff;
+  --t-yazi: #ffffff;
+  --t-sayi: #ffffff;
+  --t-vurgu: #7fb6e6;
+  --t-tamam: #9fd8ff;
+  --t-kirmizi: #ff6a5a;
+  --t-parlama: rgba(120, 190, 255, 0.55);
+  --t-sayi-parlama: rgba(150, 210, 255, 0.45);
+  --t-serit-bg: linear-gradient(90deg, transparent 0%, rgba(4,14,30,0.7) 15%, rgba(4,14,30,0.7) 85%, transparent 100%);
+  --t-cerceve: none;
+  --t-golge: none;
+  --t-radius: 0;
+  --t-sus: block;
+  --t-aktif-bg: linear-gradient(90deg, transparent, rgba(127,182,230,0.22), transparent);
+}
+
+/* ---- Zehir ---- */
+[data-tema="zehir"] {
+  --t-font: 'Cinzel', serif;
+  --t-harf: 0.32em;
+  --t-baslik: #b6e3be;
+  --t-yazi: #ffffff;
+  --t-sayi: #e6ffea;
+  --t-vurgu: #48a868;
+  --t-tamam: #7ee29a;
+  --t-kirmizi: #ff4747;
+  --t-parlama: rgba(40, 170, 85, 0.55);
+  --t-sayi-parlama: rgba(110, 235, 145, 0.4);
+  --t-serit-bg: linear-gradient(90deg, transparent 0%, rgba(4,24,14,0.78) 15%, rgba(4,24,14,0.78) 85%, transparent 100%);
+  --t-cerceve: none;
+  --t-golge: none;
+  --t-radius: 0;
+  --t-sus: block;
+  --t-aktif-bg: linear-gradient(90deg, transparent, rgba(72,168,104,0.25), transparent);
+}
+
+/* ---- Karanlık ---- */
+[data-tema="karanlik"] {
+  --t-font: 'Cinzel', serif;
+  --t-harf: 0.32em;
+  --t-baslik: #dcc8f5;
+  --t-yazi: #ffffff;
+  --t-sayi: #f4ecff;
+  --t-vurgu: #9462cc;
+  --t-tamam: #c89eff;
+  --t-kirmizi: #ff4a68;
+  --t-parlama: rgba(140, 70, 220, 0.6);
+  --t-sayi-parlama: rgba(185, 130, 255, 0.45);
+  --t-serit-bg: linear-gradient(90deg, transparent 0%, rgba(18,6,32,0.8) 15%, rgba(18,6,32,0.8) 85%, transparent 100%);
+  --t-cerceve: none;
+  --t-golge: none;
+  --t-radius: 0;
+  --t-sus: block;
+  --t-aktif-bg: linear-gradient(90deg, transparent, rgba(148,98,204,0.28), transparent);
+}
+
+/* ==============================================================
+   OYUNA ÖZEL TEMALAR
+   Her tema renklerin yanında kendi şerit şeklini, süsünü, yazı
+   tipini ve animasyonunu da getirir. Kısaltmalar:
+     şerit  = .serit (widget), .liste (boss listesi), .mini-serit (panel önizleme)
+     başlık = .baslik / .mini-baslik     sayı = .sayi / .mini-sayi
+     süs    = .cizgi::after (sayacın iki yanındaki işaret)
+   ============================================================== */
+
+/* Ortak: yazı-tabanlı süsler için sıfırlama */
+[data-tema="anor"] .cizgi::after, [data-tema="sakura"] .cizgi::after,
+[data-tema="ay"] .cizgi::after, [data-tema="cilgin"] .cizgi::after {
+  background: none; transform: none; width: auto; height: auto;
+  top: -10px; font-size: 16px; line-height: 1; font-family: 'Segoe UI Symbol', sans-serif;
+}
+[data-tema="anor"] .cizgi.sol::after, [data-tema="sakura"] .cizgi.sol::after,
+[data-tema="ay"] .cizgi.sol::after, [data-tema="cilgin"] .cizgi.sol::after { right: -10px; }
+[data-tema="anor"] .cizgi.sag::after, [data-tema="sakura"] .cizgi.sag::after,
+[data-tema="ay"] .cizgi.sag::after, [data-tema="cilgin"] .cizgi.sag::after { left: -10px; }
+
+/* ----------------------------------------------------------------
+   DARK SOULS
+   ---------------------------------------------------------------- */
+
+/* ---- Şenlik Ateşi: alttan yanan kor, titreyen sayı ---- */
+[data-tema="kul"] {
+  --t-font: 'Cinzel', serif;
+  --t-harf: 0.32em;
+  --t-baslik: #ecc9a0;
+  --t-yazi: #f6ece0;
+  --t-sayi: #fff3e2;
+  --t-vurgu: #d06a2c;
+  --t-tamam: #ffb46a;
+  --t-kirmizi: #ff4a2a;
+  --t-parlama: rgba(235, 110, 30, 0.6);
+  --t-sayi-parlama: rgba(255, 140, 50, 0.55);
+  --t-serit-bg:
+    radial-gradient(ellipse 55% 140% at 50% 135%, rgba(255,120,30,0.38), transparent 70%),
+    linear-gradient(90deg, transparent 0%, rgba(22,12,6,0.82) 15%, rgba(22,12,6,0.82) 85%, transparent 100%);
+  --t-cerceve: none; --t-golge: none; --t-radius: 0; --t-sus: block;
+  --t-aktif-bg: linear-gradient(90deg, transparent, rgba(230,110,40,0.28), transparent);
+}
+[data-tema="kul"] :is(.sayi, .mini-sayi):not(.olum) { animation: t-kor 2.6s ease-in-out infinite; }
+[data-tema="kul"] .cizgi::after { background: #ff9a3c; box-shadow: 0 0 8px #ff7a1a, 0 0 16px rgba(255,90,20,0.6); }
+@keyframes t-kor {
+  0%, 100% { text-shadow: 0 0 10px rgba(255,140,50,0.55), 0 3px 6px rgba(0,0,0,0.95); }
+  30%      { text-shadow: 0 0 18px rgba(255,120,30,0.8), 0 -2px 22px rgba(255,80,10,0.45), 0 3px 6px rgba(0,0,0,0.95); }
+  60%      { text-shadow: 0 0 12px rgba(255,160,70,0.6), 0 3px 6px rgba(0,0,0,0.95); }
+}
+
+/* ---- Abyss: mürekkep gibi karanlık, dumanlı kenarlar, halka süs ---- */
+[data-tema="abis"] {
+  --t-font: 'Cinzel', serif;
+  --t-harf: 0.4em;
+  --t-baslik: #b8b2e0;
+  --t-yazi: #e4e0ff;
+  --t-sayi: #ece8ff;
+  --t-vurgu: #5a4bb0;
+  --t-tamam: #9d8cff;
+  --t-kirmizi: #ff4d7a;
+  --t-parlama: rgba(70, 40, 170, 0.8);
+  --t-sayi-parlama: rgba(90, 60, 220, 0.75);
+  --t-serit-bg:
+    radial-gradient(ellipse 22% 120% at 12% 50%, rgba(30,10,70,0.65), transparent 70%),
+    radial-gradient(ellipse 22% 120% at 88% 50%, rgba(30,10,70,0.65), transparent 70%),
+    linear-gradient(90deg, transparent 0%, rgba(4,2,12,0.9) 18%, rgba(4,2,12,0.9) 82%, transparent 100%);
+  --t-cerceve: none; --t-golge: none; --t-radius: 0; --t-sus: block;
+  --t-aktif-bg: linear-gradient(90deg, transparent, rgba(90,60,200,0.3), transparent);
+}
+[data-tema="abis"] :is(.serit, .liste, .mini-serit)::before,
+[data-tema="abis"] :is(.serit, .liste, .mini-serit)::after { opacity: 0.35; }
+[data-tema="abis"] .cizgi::after { background: transparent; border: 1px solid #8d7cff; border-radius: 50%; transform: none; box-shadow: 0 0 10px rgba(110,80,255,0.7); }
+[data-tema="abis"] :is(.sayi, .mini-sayi):not(.olum) { animation: t-abis 4s ease-in-out infinite; }
+@keyframes t-abis {
+  0%, 100% { text-shadow: 0 0 14px rgba(90,60,220,0.75), 0 0 2px #000; }
+  50%      { text-shadow: 0 0 26px rgba(60,30,200,0.95), 0 0 4px #000; }
+}
+
+/* ---- Anor Londo: gün batımı altını, çift çizgi, yıldız süs ---- */
+[data-tema="anor"] {
+  --t-font: 'Cinzel Decorative', 'Cinzel', serif;
+  --t-harf: 0.22em;
+  --t-baslik: #ffe6b8;
+  --t-yazi: #fff8ea;
+  --t-sayi: #fffaf0;
+  --t-vurgu: #f0c070;
+  --t-tamam: #ffd98a;
+  --t-kirmizi: #ff6040;
+  --t-parlama: rgba(255, 190, 100, 0.6);
+  --t-sayi-parlama: rgba(255, 210, 140, 0.55);
+  --t-serit-bg:
+    linear-gradient(180deg, rgba(255,190,110,0.12), transparent 40%, transparent 60%, rgba(255,150,80,0.14)),
+    linear-gradient(90deg, transparent 0%, rgba(40,26,14,0.72) 15%, rgba(40,26,14,0.72) 85%, transparent 100%);
+  --t-cerceve: none; --t-golge: none; --t-radius: 0; --t-sus: block;
+  --t-aktif-bg: linear-gradient(90deg, transparent, rgba(255,200,120,0.25), transparent);
+}
+[data-tema="anor"] :is(.serit, .liste, .mini-serit)::before,
+[data-tema="anor"] :is(.serit, .liste, .mini-serit)::after {
+  height: 4px; background: none; opacity: 0.8;
+  border-top: 1px solid; border-bottom: 1px solid;
+  border-image: linear-gradient(90deg, transparent, #f0c070, transparent) 1;
+}
+[data-tema="anor"] .cizgi::after { content: '✦'; color: #ffd98a; text-shadow: 0 0 10px rgba(255,200,120,0.9); }
+
+/* ---- Drangleic: soğuk çelik, köşeli çerçeve, eski matbaa harfi ---- */
+[data-tema="drangleic"] {
+  --t-font: 'IM Fell English SC', 'Cinzel', serif;
+  --t-harf: 0.2em;
+  --t-baslik: #c9d8e8;
+  --t-yazi: #eef4fa;
+  --t-sayi: #f4f8fc;
+  --t-vurgu: #7e9cbc;
+  --t-tamam: #a9cdee;
+  --t-kirmizi: #ff6a5a;
+  --t-parlama: rgba(110, 150, 200, 0.5);
+  --t-sayi-parlama: rgba(150, 190, 235, 0.4);
+  --t-serit-bg: linear-gradient(180deg, rgba(20,28,38,0.86), rgba(10,14,20,0.9));
+  --t-cerceve: 1px solid rgba(140, 170, 205, 0.35);
+  --t-golge: inset 0 0 0 3px rgba(10,14,20,0.9), inset 0 0 0 4px rgba(140,170,205,0.18), 0 6px 18px rgba(0,0,0,0.6);
+  --t-radius: 2px; --t-sus: none;
+  --t-aktif-bg: linear-gradient(90deg, rgba(126,156,188,0.08), rgba(126,156,188,0.24), rgba(126,156,188,0.08));
+}
+[data-tema="drangleic"] .cizgi { display: block; }
+[data-tema="drangleic"] .cizgi::after { transform: none; background: transparent; border: 1px solid #a9cdee; width: 6px; height: 6px; }
+
+/* ---- Lothric: kül grisi, solmuş kızıl, kırık çizgiler ---- */
+[data-tema="lothric"] {
+  --t-font: 'Cinzel', serif;
+  --t-harf: 0.3em;
+  --t-baslik: #d6d0c8;
+  --t-yazi: #f0ece6;
+  --t-sayi: #ffffff;
+  --t-vurgu: #8a3a30;
+  --t-tamam: #e0c9a8;
+  --t-kirmizi: #ff3b2a;
+  --t-parlama: rgba(140, 50, 40, 0.55);
+  --t-sayi-parlama: rgba(200, 70, 50, 0.4);
+  --t-serit-bg:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 7px),
+    linear-gradient(90deg, transparent 0%, rgba(24,22,22,0.84) 14%, rgba(24,22,22,0.84) 86%, transparent 100%);
+  --t-cerceve: none; --t-golge: none; --t-radius: 0; --t-sus: block;
+  --t-aktif-bg: linear-gradient(90deg, transparent, rgba(138,58,48,0.32), transparent);
+}
+[data-tema="lothric"] :is(.serit, .liste, .mini-serit)::before,
+[data-tema="lothric"] :is(.serit, .liste, .mini-serit)::after {
+  background: repeating-linear-gradient(90deg, #8a3a30 0 14px, transparent 14px 20px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+}
+[data-tema="lothric"] .cizgi::after { background: #b04a3c; }
+
+/* ----------------------------------------------------------------
+   SEKIRO
+   ---------------------------------------------------------------- */
+
+/* ---- Ashina: fırça darbesi şerit, kırmızı mühür ---- */
+[data-tema="ashina"] {
+  --t-font: 'Shippori Mincho', 'Yu Mincho', 'MS Mincho', serif;
+  --t-harf: 0.24em;
+  --t-baslik: #efe6d6;
+  --t-yazi: #f4efe6;
+  --t-sayi: #ffffff;
+  --t-vurgu: #c0262d;
+  --t-tamam: #e8dcc2;
+  --t-kirmizi: #ff2e3a;
+  --t-parlama: rgba(200, 20, 30, 0.55);
+  --t-sayi-parlama: rgba(220, 30, 40, 0.5);
+  --t-serit-bg: linear-gradient(90deg, rgba(6,5,5,0) 0%, rgba(6,5,5,0.92) 7%, rgba(10,8,8,0.88) 50%, rgba(6,5,5,0.92) 93%, rgba(6,5,5,0) 100%);
+  --t-cerceve: none; --t-golge: none; --t-radius: 0; --t-sus: none;
+  --t-aktif-bg: linear-gradient(90deg, transparent, rgba(192,38,45,0.32), transparent);
+}
+[data-tema="ashina"] :is(.serit, .mini-serit) {
+  clip-path: polygon(0 14%, 7% 5%, 19% 10%, 36% 2%, 58% 8%, 79% 1%, 100% 11%, 99% 86%, 91% 97%, 71% 91%, 50% 99%, 29% 92%, 11% 98%, 1% 89%);
+}
+/* Uzun listede yüzde yerine piksel: ilk/son satır kırpılmasın */
+[data-tema="ashina"] .liste {
+  clip-path: polygon(0 9px, 7% 3px, 19% 7px, 36% 1px, 58% 6px, 79% 0, 100% 8px, 99% calc(100% - 9px), 91% 100%, 71% calc(100% - 5px), 50% 100%, 29% calc(100% - 6px), 11% calc(100% - 1px), 1% calc(100% - 8px));
+}
+[data-tema="ashina"] .cizgi { display: block; background: linear-gradient(90deg, transparent, rgba(240,230,214,0.35)); }
+[data-tema="ashina"] .cizgi.sag { background: linear-gradient(90deg, rgba(240,230,214,0.35), transparent); }
+[data-tema="ashina"] .cizgi::after { transform: rotate(4deg); width: 9px; height: 9px; top: -4px; background: #c0262d; border-radius: 1px; box-shadow: 0 0 6px rgba(192,38,45,0.6); }
+[data-tema="ashina"] :is(.baslik, .mini-baslik) { font-weight: 800; }
+
+/* ---- Sakura: açık kâğıt şerit, koyu mürekkep yazı, çiçek süs ---- */
+[data-tema="sakura"] {
+  --t-font: 'Shippori Mincho', 'Yu Mincho', serif;
+  --t-harf: 0.26em;
+  --t-baslik: #7a2c44;
+  --t-yazi: #3a1622;
+  --t-sayi: #4a1426;
+  --t-vurgu: #e28aa6;
+  --t-tamam: #c2456c;
+  --t-kirmizi: #d4142e;
+  --t-parlama: rgba(255, 180, 205, 0.0);
+  --t-sayi-parlama: rgba(255, 170, 200, 0.6);
+  --t-serit-bg:
+    radial-gradient(circle at 10% 30%, rgba(255,190,210,0.5) 0 3px, transparent 4px),
+    radial-gradient(circle at 86% 70%, rgba(255,190,210,0.5) 0 3px, transparent 4px),
+    radial-gradient(circle at 70% 18%, rgba(255,200,220,0.4) 0 2px, transparent 3px),
+    linear-gradient(90deg, transparent 0%, rgba(252,240,236,0.9) 12%, rgba(252,240,236,0.9) 88%, transparent 100%);
+  --t-cerceve: none; --t-golge: none; --t-radius: 0; --t-sus: block;
+  --t-aktif-bg: linear-gradient(90deg, transparent, rgba(226,138,166,0.35), transparent);
+}
+[data-tema="sakura"] :is(.baslik, .sayi, .isim, .aktif-boss, .mini-baslik, .mini-sayi) { text-shadow: 0 0 10px rgba(255,255,255,0.6); }
+[data-tema="sakura"] .aktif-boss { color: #fff0f4; text-shadow: 0 0 8px rgba(194,69,108,0.9), 0 2px 4px rgba(0,0,0,0.8); }
+[data-tema="sakura"] .cizgi::after { content: '❀'; color: #d9668a; }
+[data-tema="sakura"] .kisi.aktif .isim { text-shadow: 0 0 10px rgba(255,170,200,0.9); }
+
+/* ---- Şura: alevli kızıl, yanan kenarlar, öfkeli titreşim ---- */
+[data-tema="shura"] {
+  --t-font: 'Shippori Mincho', 'Yu Mincho', serif;
+  --t-harf: 0.3em;
+  --t-baslik: #ff9a6a;
+  --t-yazi: #fff0e6;
+  --t-sayi: #fff4ea;
+  --t-vurgu: #ff3c14;
+  --t-tamam: #ffb070;
+  --t-kirmizi: #ff1a1a;
+  --t-parlama: rgba(255, 50, 10, 0.75);
+  --t-sayi-parlama: rgba(255, 60, 20, 0.7);
+  --t-serit-bg:
+    linear-gradient(0deg, rgba(255,60,10,0.35), transparent 45%),
+    linear-gradient(90deg, transparent 0%, rgba(14,2,0,0.9) 14%, rgba(14,2,0,0.9) 86%, transparent 100%);
+  --t-cerceve: none; --t-golge: none; --t-radius: 0; --t-sus: block;
+  --t-aktif-bg: linear-gradient(90deg, transparent, rgba(255,60,20,0.35), transparent);
+}
+[data-tema="shura"] :is(.baslik, .mini-baslik) { font-weight: 800; animation: t-shura 1.8s steps(2) infinite; }
+[data-tema="shura"] .cizgi::after { background: #ff3c14; box-shadow: 0 0 10px #ff3c14, 0 0 20px rgba(255,60,20,0.6); }
+@keyframes t-shura {
+  0%, 100% { text-shadow: 0 0 12px rgba(255,50,10,0.75), 0 2px 4px rgba(0,0,0,0.9); }
+  50%      { text-shadow: 0 0 20px rgba(255,30,0,0.95), 1px 0 0 rgba(255,0,0,0.5), 0 2px 4px rgba(0,0,0,0.9); }
+}
+
+/* ---- Kaynak: sisli, soluk yeşim, yumuşak ışık ---- */
+[data-tema="kaynak"] {
+  --t-font: 'Shippori Mincho', 'Yu Mincho', serif;
+  --t-harf: 0.34em;
+  --t-baslik: #d6f1ec;
+  --t-yazi: #f2fbf9;
+  --t-sayi: #ffffff;
+  --t-vurgu: #8ccfc4;
+  --t-tamam: #b8f0e4;
+  --t-kirmizi: #ff6b7a;
+  --t-parlama: rgba(150, 230, 215, 0.55);
+  --t-sayi-parlama: rgba(170, 240, 225, 0.6);
+  --t-serit-bg:
+    radial-gradient(ellipse 50% 160% at 50% 50%, rgba(140,210,200,0.16), transparent 70%),
+    linear-gradient(90deg, transparent 0%, rgba(8,24,26,0.72) 16%, rgba(8,24,26,0.72) 84%, transparent 100%);
+  --t-cerceve: none; --t-golge: none; --t-radius: 999px; --t-sus: none;
+  --t-aktif-bg: linear-gradient(90deg, transparent, rgba(140,207,196,0.24), transparent);
+}
+[data-tema="kaynak"] .liste { border-radius: 18px; }
+[data-tema="kaynak"] .cizgi { display: block; }
+[data-tema="kaynak"] .cizgi::after { transform: none; border-radius: 50%; background: #d6f1ec; box-shadow: 0 0 10px rgba(180,240,230,0.9); }
+
+/* ----------------------------------------------------------------
+   ELDEN RING
+   ---------------------------------------------------------------- */
+
+/* ---- Erdtree: sayının arkasında altın hale, lütuf ışığı süs ---- */
+[data-tema="erdtree"] {
+  --t-font: 'Cormorant SC', 'Cinzel', serif;
+  --t-harf: 0.36em;
+  --t-baslik: #f3e2ad;
+  --t-yazi: #fffaf0;
+  --t-sayi: #fff6da;
+  --t-vurgu: #d6b25a;
+  --t-tamam: #ffe08a;
+  --t-kirmizi: #ff5a3c;
+  --t-parlama: rgba(240, 200, 90, 0.6);
+  --t-sayi-parlama: rgba(255, 225, 130, 0.6);
+  --t-serit-bg:
+    radial-gradient(ellipse 26% 150% at 58% 50%, rgba(255,215,120,0.24), transparent 70%),
+    linear-gradient(90deg, transparent 0%, rgba(20,16,8,0.74) 15%, rgba(20,16,8,0.74) 85%, transparent 100%);
+  --t-cerceve: none; --t-golge: none; --t-radius: 0; --t-sus: block;
+  --t-aktif-bg: linear-gradient(90deg, transparent, rgba(236,198,98,0.26), transparent);
+}
+[data-tema="erdtree"] :is(.baslik, .sayi, .mini-baslik, .mini-sayi, .isim) { font-weight: 700; }
+[data-tema="erdtree"] .cizgi::after { transform: none; border-radius: 50%; background: #ffe08a; box-shadow: 0 0 8px #ffd060, 0 0 18px rgba(255,200,80,0.7); }
+
+/* ---- Dolunay: gümüş-mavi ay ışığı, yıldız süs ---- */
+[data-tema="ay"] {
+  --t-font: 'Cormorant SC', 'Cinzel', serif;
+  --t-harf: 0.4em;
+  --t-baslik: #cfdcff;
+  --t-yazi: #f0f4ff;
+  --t-sayi: #f6f8ff;
+  --t-vurgu: #8fa6e8;
+  --t-tamam: #b9caff;
+  --t-kirmizi: #ff6a8a;
+  --t-parlama: rgba(130, 160, 255, 0.6);
+  --t-sayi-parlama: rgba(170, 195, 255, 0.65);
+  --t-serit-bg:
+    radial-gradient(circle at 82% 30%, rgba(200,215,255,0.22) 0 10%, transparent 30%),
+    radial-gradient(circle at 20% 70%, rgba(255,255,255,0.5) 0 1px, transparent 2px),
+    radial-gradient(circle at 34% 22%, rgba(255,255,255,0.45) 0 1px, transparent 2px),
+    radial-gradient(circle at 66% 82%, rgba(255,255,255,0.4) 0 1px, transparent 2px),
+    linear-gradient(90deg, transparent 0%, rgba(8,12,30,0.8) 15%, rgba(8,12,30,0.8) 85%, transparent 100%);
+  --t-cerceve: none; --t-golge: none; --t-radius: 0; --t-sus: block;
+  --t-aktif-bg: linear-gradient(90deg, transparent, rgba(143,166,232,0.26), transparent);
+}
+[data-tema="ay"] :is(.baslik, .sayi, .mini-baslik, .mini-sayi, .isim) { font-weight: 700; }
+[data-tema="ay"] .cizgi::after { content: '✧'; color: #cfdcff; text-shadow: 0 0 8px rgba(170,195,255,0.9); }
+
+/* ---- Kızıl Çürük: lekeli bordo, nabız gibi atan sayı ---- */
+[data-tema="curuk"] {
+  --t-font: 'Cormorant SC', 'Cinzel', serif;
+  --t-harf: 0.3em;
+  --t-baslik: #f2a6a0;
+  --t-yazi: #ffece8;
+  --t-sayi: #fff0ec;
+  --t-vurgu: #c2283a;
+  --t-tamam: #ff9a7a;
+  --t-kirmizi: #ff2050;
+  --t-parlama: rgba(200, 30, 60, 0.65);
+  --t-sayi-parlama: rgba(230, 40, 70, 0.6);
+  --t-serit-bg:
+    radial-gradient(circle at 18% 40%, rgba(150,20,40,0.45) 0 6%, transparent 14%),
+    radial-gradient(circle at 74% 64%, rgba(170,30,50,0.4) 0 5%, transparent 12%),
+    radial-gradient(circle at 46% 20%, rgba(120,10,30,0.35) 0 4%, transparent 10%),
+    linear-gradient(90deg, transparent 0%, rgba(28,6,10,0.84) 14%, rgba(28,6,10,0.84) 86%, transparent 100%);
+  --t-cerceve: none; --t-golge: none; --t-radius: 0; --t-sus: block;
+  --t-aktif-bg: linear-gradient(90deg, transparent, rgba(194,40,58,0.32), transparent);
+}
+[data-tema="curuk"] :is(.baslik, .sayi, .mini-baslik, .mini-sayi, .isim) { font-weight: 700; }
+[data-tema="curuk"] :is(.sayi, .mini-sayi):not(.olum) { animation: t-curuk 2.2s ease-in-out infinite; }
+[data-tema="curuk"] .cizgi::after { transform: none; border-radius: 50% 50% 50% 0; background: #c2283a; box-shadow: 0 0 10px rgba(200,30,60,0.8); }
+@keyframes t-curuk {
+  0%, 100% { text-shadow: 0 0 12px rgba(230,40,70,0.6), 0 3px 6px rgba(0,0,0,0.95); }
+  50%      { text-shadow: 0 0 22px rgba(255,30,80,0.9), 0 0 40px rgba(180,0,40,0.5), 0 3px 6px rgba(0,0,0,0.95); }
+}
+
+/* ---- Çılgın Alev: hastalıklı sarı ışık, zonklayan parıltı ---- */
+[data-tema="cilgin"] {
+  --t-font: 'Cormorant SC', 'Cinzel', serif;
+  --t-harf: 0.34em;
+  --t-baslik: #ffe46a;
+  --t-yazi: #fffbe0;
+  --t-sayi: #fff6b0;
+  --t-vurgu: #e8b600;
+  --t-tamam: #ffe46a;
+  --t-kirmizi: #ff7a00;
+  --t-parlama: rgba(255, 210, 0, 0.75);
+  --t-sayi-parlama: rgba(255, 220, 30, 0.75);
+  --t-serit-bg:
+    radial-gradient(ellipse 40% 140% at 50% 50%, rgba(255,200,0,0.14), transparent 70%),
+    linear-gradient(90deg, transparent 0%, rgba(10,8,0,0.9) 14%, rgba(10,8,0,0.9) 86%, transparent 100%);
+  --t-cerceve: none; --t-golge: none; --t-radius: 0; --t-sus: block;
+  --t-aktif-bg: linear-gradient(90deg, transparent, rgba(255,210,0,0.24), transparent);
+}
+[data-tema="cilgin"] :is(.baslik, .sayi, .mini-baslik, .mini-sayi, .isim) { font-weight: 700; }
+[data-tema="cilgin"] :is(.sayi, .mini-sayi):not(.olum) { animation: t-cilgin 1.4s ease-in-out infinite; }
+[data-tema="cilgin"] .cizgi::after { content: '◉'; color: #ffd400; text-shadow: 0 0 10px #ffc400, 0 0 20px rgba(255,200,0,0.7); }
+@keyframes t-cilgin {
+  0%, 100% { text-shadow: 0 0 14px rgba(255,220,30,0.75), 0 3px 6px rgba(0,0,0,0.95); }
+  50%      { text-shadow: 0 0 28px rgba(255,200,0,1), 0 0 50px rgba(255,170,0,0.55), 0 3px 6px rgba(0,0,0,0.95); }
+}
+
+/* ---- Gölge Diyarı: soluk sepya altın, sisli ve kasvetli ---- */
+[data-tema="golge"] {
+  --t-font: 'Cormorant SC', 'Cinzel', serif;
+  --t-harf: 0.3em;
+  --t-baslik: #cdb98e;
+  --t-yazi: #ece4d2;
+  --t-sayi: #f2ead6;
+  --t-vurgu: #8c7650;
+  --t-tamam: #d8c08a;
+  --t-kirmizi: #e8553a;
+  --t-parlama: rgba(120, 100, 60, 0.6);
+  --t-sayi-parlama: rgba(200, 175, 120, 0.4);
+  --t-serit-bg:
+    linear-gradient(180deg, rgba(120,100,70,0.12), transparent 50%, rgba(0,0,0,0.25)),
+    linear-gradient(90deg, transparent 0%, rgba(18,16,13,0.86) 16%, rgba(18,16,13,0.86) 84%, transparent 100%);
+  --t-cerceve: none; --t-golge: none; --t-radius: 0; --t-sus: block;
+  --t-aktif-bg: linear-gradient(90deg, transparent, rgba(140,118,80,0.28), transparent);
+}
+[data-tema="golge"] :is(.baslik, .sayi, .mini-baslik, .mini-sayi, .isim) { font-weight: 700; }
+[data-tema="golge"] .cizgi::after { background: transparent; border: 1px solid #b8a070; }
+
+/* Cormorant / IM Fell gibi yazı tiplerinde rakamlar küçük (eski stil) çıkmasın */
+:root :is(.sayi, .mini-sayi) { font-variant-numeric: lining-nums tabular-nums; }
+/* Cormorant ve IM Fell'de rakamlar yine de küçük kalabiliyor: sayı için Cinzel kullan */
+:is([data-tema="erdtree"], [data-tema="ay"], [data-tema="curuk"], [data-tema="cilgin"], [data-tema="golge"], [data-tema="drangleic"]) :is(.sayi, .mini-sayi) { font-family: 'Cinzel', serif; }
