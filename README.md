@@ -7,7 +7,7 @@
 
 🎮 Desteklenen oyunlar / Supported games: Dark Souls (Prepare to Die & Remastered), Dark Souls II (Vanilla & SotFS), Dark Souls III, Sekiro, Elden Ring
 
-![Emberlog yayın özeti](docs/screenshots/ozet.png)
+![Emberlog kontrol paneli](docs/screenshots/panel.png)
 
 ---
 
@@ -29,9 +29,9 @@ Soulslike oyunları yayında oynarken kaç kere öldüğümü elle saymaktan sı
 
 ### 📸 Ekran görüntüleri
 
-**🎛️ Kontrol paneli:** sayaç, sayaç modları, şu an savaştığım boss ve boss listesi
+**🏁 Yayın sonu özeti kartı:** yayın bitince tek tıkla PNG olarak indiriyorum
 
-![Kontrol paneli](docs/screenshots/panel.png)
+![Yayın sonu özeti](docs/screenshots/ozet.png)
 
 **📊 İstatistik sekmesi:** en çok öldüren bosslar, oyunlara göre ölümler ve yayın geçmişi
 
