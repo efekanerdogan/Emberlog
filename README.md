@@ -15,21 +15,21 @@
 
 ### 🤔 Bu ne?
 
-Soulslike oyunları yayında oynarken kaç kere öldüğümü elle saymaktan sıkıldım, sonra da bunu yaptım. Emberlog Windows'ta çalışan küçük bir araç:
+Emberlog, Soulslike oyunları yayında oynayanlar için hazırlanmış bir ölüm sayacı ve boss takip aracıdır. Ölümleri elle saymaya gerek kalmadan her şeyi otomatik olarak takip eder ve OBS / Streamlabs yayınına şık bir overlay olarak yansıtır. Windows'ta çalışır:
 
-- 🧠 Ölüm sayısını **direkt oyunun belleğinden** okuyor ve her boss için ayrı sayıyor.
-- 📺 Yayına iki **Browser Source** ekliyorsun: biri ölüm sayacı, diğeri boss hedef listesi.
-- 🎛️ Boss listesini, temaları, kısayolları ve ayarları tarayıcıda açılan bir **kontrol panelinden** yönetiyorum.
-- 👁️ İstersen ekrandaki boss adını **Windows'un kendi OCR'ıyla** okuyup o anki bossu kendisi seçiyor.
-- 📊 Hangi boss beni kaç kere öldürmüş, hangi yayında kaç ölüm vermişim, hepsini **istatistik** sekmesinde görüyorum.
-- 🏁 Yayının sonunda tek tıkla bir **yayın özeti kartı** çıkarıyorum; PNG olarak indirip Discord'a ya da Twitter'a atıyorum.
-- 🌐 Arayüz **Türkçe ve İngilizce**. Sağ üstteki TR | EN düğmesiyle panel, widget ve boss listesi birlikte değişiyor.
+- 🧠 Ölüm sayısını **doğrudan oyunun belleğinden** okur ve her boss için ayrı ayrı sayar.
+- 📺 Yayına iki **Browser Source** eklenir: biri ölüm sayacı, diğeri boss hedef listesi.
+- 🎛️ Boss listesi, temalar, kısayollar ve ayarlar tarayıcıda açılan bir **kontrol panelinden** yönetilir.
+- 👁️ İsteğe bağlı olarak ekrandaki boss adını **Windows'un yerleşik OCR'ı** ile okur ve o anki bossu otomatik seçer.
+- 📊 En çok öldüren bosslar ve her yayındaki ölüm sayıları **İstatistik** sekmesinde görülür.
+- 🏁 Yayın sonunda tek tıkla bir **yayın özeti kartı** oluşturulur; PNG olarak indirilip Discord'a ya da Twitter'a paylaşılabilir.
+- 🌐 Arayüz **Türkçe ve İngilizce** destekler. Sağ üstteki TR | EN düğmesi panel, widget ve boss listesini birlikte değiştirir.
 
-✅ Kurulum yok, ek program yok. Windows'ta zaten olan PowerShell ile çalışıyor.
+✅ Kurulum ya da ek program gerektirmez. Windows ile birlikte gelen PowerShell üzerinde çalışır.
 
 ### 📸 Ekran görüntüleri
 
-**🏁 Yayın sonu özeti kartı:** yayın bitince tek tıkla PNG olarak indiriyorum
+**🏁 Yayın sonu özeti kartı:** yayın bitince tek tıkla PNG olarak indirilebilir
 
 ![Yayın sonu özeti](docs/screenshots/ozet.png)
 
@@ -37,7 +37,7 @@ Soulslike oyunları yayında oynarken kaç kere öldüğümü elle saymaktan sı
 
 ![İstatistik sekmesi](docs/screenshots/istatistik.png)
 
-**📺 OBS linkleri:** seçenekleri işaretliyorum, link kendiliğinden oluşuyor, yanında da canlı önizlemesi var
+**📺 OBS linkleri:** seçenekler işaretlendikçe link otomatik oluşur, yanında canlı önizleme gösterilir
 
 ![OBS linkleri](docs/screenshots/obs.png)
 
@@ -47,17 +47,17 @@ Soulslike oyunları yayında oynarken kaç kere öldüğümü elle saymaktan sı
 
 | Alan | Ayrıntı |
 |---|---|
-| 💀 Ölüm sayacı | Üç mod var: *Boss'tan boss'a* (her boss'ta sıfırlanıyor), *Yayın toplamı*, *Oyun toplamı*. Yanlış sayarsa +1 / −1 ile düzeltiyorum. |
+| 💀 Ölüm sayacı | Üç mod: *Boss'tan boss'a* (her bossta sıfırlanır), *Yayın toplamı*, *Oyun toplamı*. Hatalı sayım +1 / −1 ile düzeltilebilir. |
 | 📜 Boss listesi | Elle ekleme, 5 oyun için hazır boss şablonları (ana oyun + DLC), arama ve filtre, sürükle-bırak sıralama, durum işaretleri (Şu an / Kesildi / Başarısız), her boss için ölüm ve süre kaydı. |
 | 📊 İstatistik | Toplam boss ölümü, kesilen boss sayısı, boss başına ortalama ölüm, bosslarda geçen süre, en çok öldüren bosslar, oyunlara göre ölümler ve son yayınların grafiği. |
-| 🏁 Yayın sonu özeti | Yayındaki ölümler, kesilen bosslar ve her birinde kaç kere öldüğüm, yayın süresi ve en zorlu boss tek bir kartta. PNG olarak indiriliyor ya da metin olarak kopyalanıyor. |
-| 🌐 Dil | Türkçe / İngilizce. Seçtiğim dil OBS'teki widget'a ve boss listesine de geçiyor. |
-| ⌨️ Kısayollar | Oyunun içindeyken de çalışan global kısayollar (varsayılan F7–F10). Panelden değiştirilebiliyor, Ctrl/Shift/Alt kombinasyonları da oluyor. |
-| 🎨 Temalar | Her oyun grubu için ayrı tema (Dark Souls / Sekiro / Elden Ring), toplam 19 tema ve canlı önizleme. Oyunu açınca o oyunun teması yayına kendisi geliyor. |
-| 👁️ Otomatik boss tanıma | Can barının üstündeki boss adını OCR ile okuyup listeyle bulanık eşleştirme yapıyor. Deneysel olarak "Victory Achieved" gibi yazıları görünce bossu kesildi diye işaretliyor. Ekran görüntüleri diske kaydedilmiyor. |
-| 💾 Yedekleme | Boss listesini, ölüm sayılarını ve süreleri JSON olarak dışa/içe aktarabiliyorum. |
+| 🏁 Yayın sonu özeti | Yayındaki ölümler, kesilen bosslar ve her birindeki ölüm sayısı, yayın süresi ve en zorlu boss tek bir kartta. PNG olarak indirilebilir ya da metin olarak kopyalanabilir. |
+| 🌐 Dil | Türkçe / İngilizce. Seçilen dil OBS'teki widget'a ve boss listesine de yansır. |
+| ⌨️ Kısayollar | Oyun içindeyken de çalışan global kısayollar (varsayılan F7–F10). Panelden değiştirilebilir, Ctrl/Shift/Alt kombinasyonları desteklenir. |
+| 🎨 Temalar | Her oyun grubu için ayrı tema (Dark Souls / Sekiro / Elden Ring), toplam 19 tema ve canlı önizleme. Oyun açıldığında o oyunun teması yayına otomatik geçer. |
+| 👁️ Otomatik boss tanıma | Can barının üstündeki boss adını OCR ile okur ve listeyle bulanık eşleştirme yapar. Deneysel olarak "Victory Achieved" gibi yazıları algılayınca bossu kesildi olarak işaretler. Ekran görüntüleri diske kaydedilmez. |
+| 💾 Yedekleme | Boss listesi, ölüm sayıları ve süreler JSON olarak dışa/içe aktarılabilir. |
 
-### ⚙️ Nasıl çalışıyor?
+### ⚙️ Nasıl çalışır?
 
 ```mermaid
 flowchart LR
@@ -72,12 +72,12 @@ flowchart LR
     PS <--> Durum[(sayac_durum.json)]
 ```
 
-1. `BossSayac.ps1` açık olan oyunu süreç adından buluyor ve ölüm sayısını bilinen bellek adreslerinden (pointer zinciri) **sadece okuyor**. Oyuna hiçbir şey yazmıyor, enjeksiyon yapmıyor.
-2. Aynı betik `http://localhost:8787` üzerinde küçük bir HTTP sunucusu açıyor. Panel ve widget'lar durumu buradan JSON olarak alıyor.
-3. Otomatik tanıma açıksa ayrı bir iş parçacığında (runspace) ekranın boss adı şeridini yakalayıp gri tonlama ve kontrastla hazırlıyor, sonra Windows OCR'a veriyor. Boss görünmüyorken okuma aralığını uzatıyor, değişmeyen karelerde OCR'ı atlıyor; yani bilgisayarı yormuyor.
-4. Her şey `sayac_durum.json` dosyasına kaydediliyor: boss listesi, ölümler, bossların kesildiği zamanlar ve biten yayınların özeti. Programı kapatıp açınca hiçbir şey kaybolmuyor.
+1. `BossSayac.ps1` açık olan oyunu süreç adından bulur ve ölüm sayısını bilinen bellek adreslerinden (pointer zinciri) **yalnızca okur**. Oyuna hiçbir şey yazmaz, enjeksiyon yapmaz.
+2. Aynı betik `http://localhost:8787` üzerinde küçük bir HTTP sunucusu açar. Panel ve widget'lar durumu buradan JSON olarak alır.
+3. Otomatik tanıma açıksa ayrı bir iş parçacığında (runspace) ekranın boss adı şeridini yakalar, gri tonlama ve kontrastla hazırlar ve Windows OCR'a verir. Boss görünmüyorken okuma aralığını uzatır, değişmeyen karelerde OCR'ı atlar; böylece sistemi yormaz.
+4. Her şey `sayac_durum.json` dosyasına kaydedilir: boss listesi, ölümler, bossların kesildiği zamanlar ve biten yayınların özeti. Program kapatılıp açıldığında hiçbir veri kaybolmaz.
 
-### 🛠️ Kullandığım teknolojiler
+### 🛠️ Teknolojiler
 
 | Katman | Teknoloji |
 |---|---|
@@ -93,14 +93,14 @@ flowchart LR
 | Yazı tipleri | Google Fonts (Inter, Cinzel ve tema yazı tipleri) |
 | Başlatıcı | `Baslat.bat` |
 
-Harici paket, npm, Python ya da .NET SDK kurmana gerek yok.
+Harici paket, npm, Python ya da .NET SDK kurulumu gerekmez.
 
 ### 📁 Dosyalar
 
-| Dosya | Ne işe yarıyor |
+| Dosya | Görevi |
 |---|---|
 | `BossSayac.ps1` | Ana program: bellek okuma, OCR, kısayollar, HTTP sunucu, durum kaydı |
-| `Baslat.bat` | Programı tek tıkla başlatıyor |
+| `Baslat.bat` | Programı tek tıkla başlatır |
 | `panel.html` | Kontrol paneli (F10) |
 | `widget.html` | Yayın için ölüm sayacı widget'ı |
 | `hedefler.html` | Yayın için boss hedef listesi |
@@ -113,7 +113,7 @@ Harici paket, npm, Python ya da .NET SDK kurmana gerek yok.
 
 - 🪟 Windows 10 / 11
 - 💻 Windows PowerShell 5.1 (Windows'la birlikte geliyor)
-- 🔤 Otomatik tanıma için Windows'ta **İngilizce** OCR dil paketi olmalı ve oyunun dili İngilizce olmalı
+- 🔤 Otomatik tanıma için Windows'ta **İngilizce** OCR dil paketi yüklü ve oyun dili İngilizce olmalıdır
 
 ### 🚀 Kurulum ve kullanım
 
@@ -132,17 +132,17 @@ URL parametreleri ve diğer ayrıntılar [OKUBENI.txt](OKUBENI.txt) dosyasında.
 
 ### ⚠️ Bilinen sınırlamalar
 
-- Bellek adresleri oyunun sürümüne bağlı. Oyun yama alırsa okuma durabilir; o zaman panelde "Oyun bekleniyor" yazıyor ve "Elle sayım" ile devam edebiliyorsun.
-- **Elden Ring:** Easy Anti-Cheat açıkken program belleği bilerek okumuyor. Oyunu EAC kapalı (çevrimdışı) başlatman lazım.
-- Oyun bulunuyor ama okunamıyorsa `Baslat.bat`'ı yönetici olarak çalıştır.
-- Otomatik tanıma en iyi "Kenarlıksız pencere" modunda çalışıyor. Gerçek tam ekran için deneysel DXGI yakalamayı açman gerekiyor.
-- Sadece Windows'ta çalışıyor.
+- Bellek adresleri oyunun sürümüne bağlıdır. Oyun yama alırsa okuma durabilir; bu durumda panelde "Oyun bekleniyor" yazar ve "Elle sayım" ile devam edilebilir.
+- **Elden Ring:** Easy Anti-Cheat açıkken program belleği bilinçli olarak okumaz. Oyun EAC kapalı (çevrimdışı) başlatılmalıdır.
+- Oyun bulunuyor ama okunamıyorsa `Baslat.bat` yönetici olarak çalıştırılmalıdır.
+- Otomatik tanıma en iyi "Kenarlıksız pencere" modunda çalışır. Gerçek tam ekran için deneysel DXGI yakalamanın açılması gerekir.
+- Yalnızca Windows'ta çalışır.
 
 ### 🙏 Teşekkür
 
-Ölüm sayısının bellek adreslerini [quidrex/DSDeaths](https://github.com/quidrex/DSDeaths) projesinden aldım, emeğine sağlık.
+Ölüm sayısının bellek adresleri [quidrex/DSDeaths](https://github.com/quidrex/DSDeaths) projesinden alınmıştır, emeği geçenlere teşekkürler.
 
-ℹ️ Bu projenin FromSoftware ya da Bandai Namco ile bir ilgisi yok. Oyun adları sahiplerinin ticari markaları.
+ℹ️ Bu projenin FromSoftware ya da Bandai Namco ile bir bağlantısı yoktur. Oyun adları sahiplerinin ticari markalarıdır.
 
 ---
 
@@ -150,17 +150,17 @@ URL parametreleri ve diğer ayrıntılar [OKUBENI.txt](OKUBENI.txt) dosyasında.
 
 ### 🤔 What is it?
 
-I got tired of counting my deaths by hand while streaming Soulslike games, so I built this. Emberlog is a small Windows tool:
+Emberlog is a death counter and boss tracker built for streamers playing Soulslike games. It tracks everything automatically, with no manual counting, and shows it on stream as a clean OBS / Streamlabs overlay. It runs on Windows:
 
-- 🧠 It reads the death count **straight from the game's memory** and tracks deaths per boss.
-- 📺 You add two **Browser Sources** to your stream: a death counter and a boss checklist.
-- 🎛️ I manage the boss list, themes, hotkeys and settings from a **control panel** in the browser.
-- 👁️ Optionally it reads the boss name on screen with **Windows' built-in OCR** and picks the current boss by itself.
-- 📊 The **Stats** tab shows which bosses killed me the most and how many deaths each stream had.
-- 🏁 At the end of a stream I generate an **end-of-stream summary card** in one click and post the PNG to Discord or Twitter.
-- 🌐 The UI is in **English and Turkish**. The TR | EN toggle in the top right switches the panel, widget and boss list together.
+- 🧠 Reads the death count **straight from the game's memory** and tracks deaths per boss.
+- 📺 Adds two **Browser Sources** to your stream: a death counter and a boss checklist.
+- 🎛️ Manage the boss list, themes, hotkeys and settings from a **control panel** in the browser.
+- 👁️ Optionally reads the boss name on screen with **Windows' built-in OCR** and picks the current boss automatically.
+- 📊 The **Stats** tab shows the deadliest bosses and how many deaths each stream had.
+- 🏁 Generates an **end-of-stream summary card** in one click, ready to share as a PNG on Discord or Twitter.
+- 🌐 The UI is available in **English and Turkish**. The TR | EN toggle in the top right switches the panel, widget and boss list together.
 
-✅ No installation, no extra downloads. It runs on the PowerShell that ships with Windows.
+✅ No installation, no extra downloads. Runs on the PowerShell that ships with Windows.
 
 ### 📸 Screenshots
 
@@ -168,7 +168,7 @@ I got tired of counting my deaths by hand while streaming Soulslike games, so I 
 
 ![End-of-stream summary](docs/screenshots/ozet-en.png)
 
-**🎛️ Control panel:** counter, counter modes, the boss I'm fighting right now, and the boss list
+**🎛️ Control panel:** counter, counter modes, the current boss and the boss list
 
 ![Control panel](docs/screenshots/panel-en.png)
 
@@ -176,7 +176,7 @@ I got tired of counting my deaths by hand while streaming Soulslike games, so I 
 
 ![Stats tab](docs/screenshots/istatistik-en.png)
 
-**📺 OBS links:** pick the options, the link is built for you, with a live preview next to it
+**📺 OBS links:** pick the options and the link is built automatically, with a live preview next to it
 
 ![OBS links](docs/screenshots/obs-en.png)
 
@@ -189,7 +189,7 @@ I got tired of counting my deaths by hand while streaming Soulslike games, so I 
 | 💀 Death counter | Three modes: *Per boss* (resets on each boss), *Stream total*, *Game total*. Fix a wrong count with +1 / −1. |
 | 📜 Boss list | Manual entry, ready-made boss templates for 5 games (base game + DLC), search and filter, drag-and-drop ordering, status marks (Current / Defeated / Failed), per-boss deaths and time. |
 | 📊 Stats | Total boss deaths, bosses defeated, average deaths per boss, time spent on bosses, deadliest bosses, deaths by game and a chart of recent streams. |
-| 🏁 End-of-stream summary | Stream deaths, the bosses I beat and how many times I died to each, stream length and the toughest boss on one card. Download as PNG or copy as text. |
+| 🏁 End-of-stream summary | Stream deaths, the bosses defeated and the deaths on each, stream length and the toughest boss on one card. Download as PNG or copy as text. |
 | 🌐 Language | English / Turkish. The chosen language also applies to the OBS widget and boss list. |
 | ⌨️ Hotkeys | Global hotkeys that work in-game (defaults F7–F10), rebindable from the panel, Ctrl/Shift/Alt combos supported. |
 | 🎨 Themes | A separate theme per game group (Dark Souls / Sekiro / Elden Ring), 19 themes in total with live preview. The matching theme goes live by itself when a game starts. |
