@@ -108,6 +108,7 @@ Harici paket, npm, Python ya da .NET SDK kurulumu gerekmez.
 | `tema.css` | Widget ve liste temaları |
 | `logo.svg` | Logo |
 | `OKUBENI.txt` | Ayrıntılı Türkçe kullanım kılavuzu |
+| `README_EN.txt` | Ayrıntılı İngilizce kullanım kılavuzu |
 
 ### 📋 Gereksinimler
 
@@ -247,6 +248,7 @@ No packages, npm, Python or .NET SDK needed.
 | `tema.css` | Widget and list themes |
 | `logo.svg` | Logo |
 | `OKUBENI.txt` | Detailed user guide (Turkish) |
+| `README_EN.txt` | Detailed user guide (English) |
 
 ### 📋 Requirements
 
@@ -267,7 +269,7 @@ No packages, npm, Python or .NET SDK needed.
 
 ⌨️ Default hotkeys: **F9** boss defeated · **F8** +1 · **F7** −1 · **F10** panel
 
-See [OKUBENI.txt](OKUBENI.txt) (Turkish) for URL parameters and more details.
+See [README_EN.txt](README_EN.txt) for URL parameters and more details.
 
 ### ⚠️ Known limitations
 
